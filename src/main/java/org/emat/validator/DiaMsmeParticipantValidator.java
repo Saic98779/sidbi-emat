@@ -1,10 +1,8 @@
 package org.emat.validator;
 
 import lombok.RequiredArgsConstructor;
-import org.emat.entity.DiaCapacityBuildingProgram;
 import org.emat.entity.DiaMsmeParticipant;
 import org.emat.exception.EntityNotFoundException;
-import org.emat.repository.DiaCapacityBuildingProgramRepository;
 import org.emat.repository.DiaMsmeParticipantRepository;
 import org.springframework.stereotype.Component;
 
@@ -13,11 +11,9 @@ import org.springframework.stereotype.Component;
 public class DiaMsmeParticipantValidator {
 
     private static final String NOT_FOUND_MESSAGE = "DIA MSME Participant not found with ID: ";
-    private static final String EVENT_NOT_FOUND_MESSAGE =
-            "DIA Capacity Building Program not found with ID: ";
+    private static final String EVENT_NAME_REQUIRED_MESSAGE = "Event name must not be blank";
 
     private final DiaMsmeParticipantRepository repository;
-    private final DiaCapacityBuildingProgramRepository diaCapacityBuildingProgramRepository;
 
     public DiaMsmeParticipant getByIdOrThrow(Long id) {
         return repository
@@ -25,12 +21,10 @@ public class DiaMsmeParticipantValidator {
                 .orElseThrow(() -> new EntityNotFoundException(NOT_FOUND_MESSAGE + id));
     }
 
-    public DiaCapacityBuildingProgram getEventOrThrow(Long eventId) {
-        if (eventId == null) {
-            throw new IllegalArgumentException("Event ID must not be null");
+    public String validateEventName(String eventName) {
+        if (eventName == null || eventName.isBlank()) {
+            throw new IllegalArgumentException(EVENT_NAME_REQUIRED_MESSAGE);
         }
-        return diaCapacityBuildingProgramRepository
-                .findById(eventId)
-                .orElseThrow(() -> new EntityNotFoundException(EVENT_NOT_FOUND_MESSAGE + eventId));
+        return eventName.trim();
     }
 }

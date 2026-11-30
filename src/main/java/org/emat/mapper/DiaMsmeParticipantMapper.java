@@ -3,17 +3,15 @@ package org.emat.mapper;
 import org.emat.dto.CreateDiaMsmeParticipantRequest;
 import org.emat.dto.DiaMsmeParticipantResponse;
 import org.emat.dto.UpdateDiaMsmeParticipantRequest;
-import org.emat.entity.DiaCapacityBuildingProgram;
 import org.emat.entity.DiaMsmeParticipant;
 import org.springframework.stereotype.Component;
 
 @Component
 public class DiaMsmeParticipantMapper {
 
-    public DiaMsmeParticipant toEntity(
-            CreateDiaMsmeParticipantRequest request, DiaCapacityBuildingProgram event) {
+    public DiaMsmeParticipant toEntity(CreateDiaMsmeParticipantRequest request) {
         return DiaMsmeParticipant.builder()
-                .event(event)
+                .eventName(request.getEventName())
                 .msmeName(request.getMsmeName())
                 .firstTimeParticipant(request.getFirstTimeParticipant())
                 .designation(request.getDesignation())
@@ -30,6 +28,7 @@ public class DiaMsmeParticipantMapper {
 
     public void applyUpdateRequest(
             DiaMsmeParticipant participant, UpdateDiaMsmeParticipantRequest request) {
+        if (request.getEventName() != null) participant.setEventName(request.getEventName());
         if (request.getMsmeName() != null) participant.setMsmeName(request.getMsmeName());
         if (request.getFirstTimeParticipant() != null)
             participant.setFirstTimeParticipant(request.getFirstTimeParticipant());
@@ -46,13 +45,9 @@ public class DiaMsmeParticipantMapper {
     }
 
     public DiaMsmeParticipantResponse toResponse(DiaMsmeParticipant participant) {
-        DiaCapacityBuildingProgram event = participant.getEvent();
         return DiaMsmeParticipantResponse.builder()
                 .id(participant.getId())
-                .eventId(event != null ? event.getId() : null)
-                .eventName(event != null ? event.getEventName() : null)
-                .eventDate(event != null ? event.getEventDate() : null)
-                .industryAssociationName(event != null ? event.getIndustryAssociationName() : null)
+                .eventName(participant.getEventName())
                 .msmeName(participant.getMsmeName())
                 .firstTimeParticipant(participant.getFirstTimeParticipant())
                 .designation(participant.getDesignation())

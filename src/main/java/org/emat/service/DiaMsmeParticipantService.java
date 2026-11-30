@@ -15,19 +15,18 @@ public interface DiaMsmeParticipantService {
 
     List<DiaMsmeParticipantResponse> getAll();
 
-    List<DiaMsmeParticipantResponse> getAllByEventId(Long eventId);
+    List<DiaMsmeParticipantResponse> getAllByEventName(String eventName);
 
     DiaMsmeParticipantResponse update(Long id, UpdateDiaMsmeParticipantRequest request);
 
     void delete(Long id);
 
     /**
-     * Imports MSME participants from an Excel file and associates them with the given capacity
-     * building program. Participants already associated with the program, or repeated within the
-     * file, are skipped; invalid rows are reported without aborting the import.
+     * Imports MSME participants from an Excel file and associates them with the given event name.
+     * Participants already associated with the event, or repeated within the file, are skipped;
+     * invalid rows are reported without aborting the import.
      */
-    DiaMsmeParticipantImportResult importFromExcel(
-            Long diaCapacityBuildingProgramId, MultipartFile file);
+    DiaMsmeParticipantImportResult importFromExcel(String eventName, MultipartFile file);
 
     /** Builds the Excel (.xlsx) template expected by {@link #importFromExcel}. */
     byte[] generateImportTemplate();

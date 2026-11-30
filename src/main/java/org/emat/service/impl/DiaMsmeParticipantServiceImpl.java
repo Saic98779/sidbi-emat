@@ -14,7 +14,6 @@ import org.emat.dto.DiaMsmeParticipantImportRowResult.Status;
 import org.emat.dto.DiaMsmeParticipantResponse;
 import org.emat.dto.ParticipantImportRow;
 import org.emat.dto.UpdateDiaMsmeParticipantRequest;
-import org.emat.entity.DiaCapacityBuildingProgram;
 import org.emat.entity.DiaMsmeParticipant;
 import org.emat.mapper.DiaMsmeParticipantMapper;
 import org.emat.repository.DiaMsmeParticipantRepository;
@@ -39,12 +38,9 @@ public class DiaMsmeParticipantServiceImpl implements DiaMsmeParticipantService 
 
     @Override
     public DiaMsmeParticipantResponse create(CreateDiaMsmeParticipantRequest request) {
-        log.info(
-                "Creating DIA MSME Participant for DIA Capacity Building Program ID: {}",
-                request.getEventId());
-        DiaCapacityBuildingProgram event = validator.getEventOrThrow(request.getEventId());
-        DiaMsmeParticipant participant = mapper.toEntity(request, event);
-        participant.getEvents().add(event);
+        log.info("Creating DIA MSME Participant for event: {}", request.getEventName());
+        DiaMsmeParticipant participant = mapper.toEntity(request);
+        participant.setEventName(validator.validateEventName(request.getEventName()));
         return mapper.toResponse(repository.save(participant));
     }
 
@@ -64,12 +60,10 @@ public class DiaMsmeParticipantServiceImpl implements DiaMsmeParticipantService 
 
     @Override
     @Transactional(readOnly = true)
-    public List<DiaMsmeParticipantResponse> getAllByEventId(Long eventId) {
-        log.debug(
-                "Fetching all active DIA MSME Participants for DIA Capacity Building Program ID:"
-                        + " {}",
-                eventId);
-        return repository.findAllActiveAssociatedWithEvent(eventId).stream()
+    public List<DiaMsmeParticipantResponse> getAllByEventName(String eventName) {
+        String normalizedEventName = validator.validateEventName(eventName);
+        log.debug("Fetching all active DIA MSME Participants for event: {}", normalizedEventName);
+        return repository.findAllByEventNameAndIsActiveTrue(normalizedEventName).stream()
                 .map(mapper::toResponse)
                 .toList();
     }
@@ -78,20 +72,9 @@ public class DiaMsmeParticipantServiceImpl implements DiaMsmeParticipantService 
     public DiaMsmeParticipantResponse update(Long id, UpdateDiaMsmeParticipantRequest request) {
         log.info("Updating DIA MSME Participant with ID: {}", id);
         DiaMsmeParticipant participant = validator.getByIdOrThrow(id);
-
-        if (request.getEventId() != null
-                && (participant.getEvent() == null
-                        || !request.getEventId().equals(participant.getEvent().getId()))) {
-            DiaCapacityBuildingProgram newEvent = validator.getEventOrThrow(request.getEventId());
-            // Keep the Many-to-Many association in step with the primary event.
-            if (participant.getEvent() != null) {
-                Long oldEventId = participant.getEvent().getId();
-                participant.getEvents().removeIf(e -> oldEventId.equals(e.getId()));
-            }
-            participant.getEvents().add(newEvent);
-            participant.setEvent(newEvent);
+        if (request.getEventName() != null) {
+            request.setEventName(validator.validateEventName(request.getEventName()));
         }
-
         mapper.applyUpdateRequest(participant, request);
         return mapper.toResponse(repository.save(participant));
     }
@@ -103,14 +86,12 @@ public class DiaMsmeParticipantServiceImpl implements DiaMsmeParticipantService 
     }
 
     @Override
-    public DiaMsmeParticipantImportResult importFromExcel(
-            Long diaCapacityBuildingProgramId, MultipartFile file) {
-        DiaCapacityBuildingProgram event = validator.getEventOrThrow(diaCapacityBuildingProgramId);
+    public DiaMsmeParticipantImportResult importFromExcel(String eventName, MultipartFile file) {
+        String normalizedEventName = validator.validateEventName(eventName);
         excelParser.validateFile(file);
         log.info(
-                "Importing DIA MSME Participants for DIA Capacity Building Program ID: {} from"
-                        + " file: {}",
-                diaCapacityBuildingProgramId,
+                "Importing DIA MSME Participants for event: {} from file: {}",
+                normalizedEventName,
                 file.getOriginalFilename());
 
         List<ParsedRow> parsedRows = excelParser.parse(file);
@@ -118,12 +99,11 @@ public class DiaMsmeParticipantServiceImpl implements DiaMsmeParticipantService 
         List<DiaMsmeParticipantImportRowResult> imported = new ArrayList<>();
         List<DiaMsmeParticipantImportRowResult> skipped = new ArrayList<>();
         List<DiaMsmeParticipantImportRowResult> invalid = new ArrayList<>();
-        // Identifier keys of participants already handled in this file, to skip in-file repeats.
         Set<String> seenKeys = new HashSet<>();
 
         for (ParsedRow parsedRow : parsedRows) {
             DiaMsmeParticipantImportRowResult result =
-                    processImportRow(parsedRow, event, seenKeys);
+                    processImportRow(parsedRow, normalizedEventName, seenKeys);
             switch (result.getStatus()) {
                 case IMPORTED -> imported.add(result);
                 case SKIPPED -> skipped.add(result);
@@ -132,16 +112,16 @@ public class DiaMsmeParticipantServiceImpl implements DiaMsmeParticipantService 
         }
 
         log.info(
-                "DIA MSME Participant import completed for program ID {}: {} total, {} imported,"
+                "DIA MSME Participant import completed for event {}: {} total, {} imported,"
                         + " {} skipped, {} invalid",
-                diaCapacityBuildingProgramId,
+                normalizedEventName,
                 parsedRows.size(),
                 imported.size(),
                 skipped.size(),
                 invalid.size());
 
         return DiaMsmeParticipantImportResult.builder()
-                .diaCapacityBuildingProgramId(diaCapacityBuildingProgramId)
+                .eventName(normalizedEventName)
                 .totalRecords(parsedRows.size())
                 .importedCount(imported.size())
                 .skippedCount(skipped.size())
@@ -160,7 +140,7 @@ public class DiaMsmeParticipantServiceImpl implements DiaMsmeParticipantService 
     }
 
     private DiaMsmeParticipantImportRowResult processImportRow(
-            ParsedRow parsedRow, DiaCapacityBuildingProgram event, Set<String> seenKeys) {
+            ParsedRow parsedRow, String eventName, Set<String> seenKeys) {
         DiaMsmeParticipantImportRowResult result =
                 DiaMsmeParticipantImportRowResult.builder()
                         .rowNumber(parsedRow.rowNumber())
@@ -180,27 +160,18 @@ public class DiaMsmeParticipantServiceImpl implements DiaMsmeParticipantService 
         }
         seenKeys.addAll(keys);
 
-        Optional<DiaMsmeParticipant> existing = findExistingParticipant(row);
-        if (existing.isPresent()) {
-            DiaMsmeParticipant participant = existing.get();
-            result.setParticipantId(participant.getId());
-            if (repository.existsAssociation(participant.getId(), event.getId())) {
-                return markSkipped(result, "Participant already associated with this program");
-            }
-            participant.getEvents().add(event);
-            // Attending another program makes this a repeated (not first-time) participant.
-            participant.setFirstTimeParticipant(false);
-            repository.save(participant);
-            result.setStatus(Status.IMPORTED);
-            result.setMessage("Existing participant associated with this program");
-            return result;
+        Optional<DiaMsmeParticipant> existingForEvent = findExistingParticipant(row, eventName);
+        if (existingForEvent.isPresent()) {
+            result.setParticipantId(existingForEvent.get().getId());
+            return markSkipped(result, "Participant already associated with this event");
         }
 
+        boolean repeatedParticipant = findExistingParticipant(row).isPresent();
         CreateDiaMsmeParticipantRequest request =
                 CreateDiaMsmeParticipantRequest.builder()
-                        .eventId(event.getId())
+                        .eventName(eventName)
                         .msmeName(row.msmeName())
-                        .firstTimeParticipant(true)
+                        .firstTimeParticipant(!repeatedParticipant)
                         .designation(row.designation())
                         .gender(row.gender())
                         .fatherHusbandName(row.fatherHusbandName())
@@ -210,13 +181,48 @@ public class DiaMsmeParticipantServiceImpl implements DiaMsmeParticipantService 
                         .panNo(row.panNo())
                         .udyamAadharNo(row.udyamAadharNo())
                         .build();
-        DiaMsmeParticipant participant = mapper.toEntity(request, event);
-        participant.getEvents().add(event);
+        DiaMsmeParticipant participant = mapper.toEntity(request);
         DiaMsmeParticipant saved = repository.save(participant);
         result.setParticipantId(saved.getId());
         result.setStatus(Status.IMPORTED);
-        result.setMessage("New participant created and associated with this program");
+        result.setMessage(
+                repeatedParticipant
+                        ? "Existing participant associated with this event"
+                        : "New participant created and associated with this event");
         return result;
+    }
+
+    /**
+     * Finds an existing participant for the event using, in priority order, PAN No, Udyam Aadhar No,
+     * Email and Contact No.
+     */
+    private Optional<DiaMsmeParticipant> findExistingParticipant(
+            ParticipantImportRow row, String eventName) {
+        if (row.panNo() != null) {
+            Optional<DiaMsmeParticipant> match =
+                    repository
+                            .findFirstByEventNameAndPanNoIgnoreCaseAndIsActiveTrueOrderByIdAsc(
+                                    eventName, row.panNo());
+            if (match.isPresent()) return match;
+        }
+        if (row.udyamAadharNo() != null) {
+            Optional<DiaMsmeParticipant> match =
+                    repository
+                            .findFirstByEventNameAndUdyamAadharNoIgnoreCaseAndIsActiveTrueOrderByIdAsc(
+                                    eventName, row.udyamAadharNo());
+            if (match.isPresent()) return match;
+        }
+        if (row.email() != null) {
+            Optional<DiaMsmeParticipant> match =
+                    repository.findFirstByEventNameAndEmailIgnoreCaseAndIsActiveTrueOrderByIdAsc(
+                            eventName, row.email());
+            if (match.isPresent()) return match;
+        }
+        if (row.contactNo() != null) {
+            return repository.findFirstByEventNameAndContactNoAndIsActiveTrueOrderByIdAsc(
+                    eventName, row.contactNo());
+        }
+        return Optional.empty();
     }
 
     /**

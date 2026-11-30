@@ -39,4 +39,12 @@ public class CapacityBuildingController {
                         "Capacity building report fetched successfully",
                         service.getAll(fromDate, toDate, source)));
     }
+
+    @GetMapping("/event-names")
+    @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('capacityBuildingRead'))")
+    public ResponseEntity<ApiResponse<List<String>>> getEventNames() {
+        log.info("Received request to fetch capacity building event names");
+        return ResponseEntity.ok(
+                ApiResponse.success("Event names fetched successfully", service.getAllEventNames()));
+    }
 }
