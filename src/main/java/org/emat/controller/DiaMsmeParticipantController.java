@@ -54,16 +54,15 @@ public class DiaMsmeParticipantController {
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('diaMsmeParticipantCreate'))")
     public ResponseEntity<ApiResponse<DiaMsmeParticipantImportResult>> importExcel(
-            @RequestParam("diaCapacityBuildingProgramId") Long diaCapacityBuildingProgramId,
+            @RequestParam("eventName") String eventName,
             @RequestPart("file") MultipartFile file) {
         log.info(
-                "Received request to import DIA MSME Participants from Excel for DIA Capacity"
-                        + " Building Program ID: {}",
-                diaCapacityBuildingProgramId);
+                "Received request to import DIA MSME Participants from Excel for event: {}",
+                eventName);
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "DIA MSME Participants imported successfully",
-                        service.importFromExcel(diaCapacityBuildingProgramId, file)));
+                        service.importFromExcel(eventName, file)));
     }
 
     @GetMapping("/{id}")
@@ -85,18 +84,17 @@ public class DiaMsmeParticipantController {
                         "DIA MSME Participants fetched successfully", service.getAll()));
     }
 
-    @GetMapping("/event/{eventId}")
+    @GetMapping("/event/{eventName}")
     @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('diaMsmeParticipantRead'))")
-    public ResponseEntity<ApiResponse<List<DiaMsmeParticipantResponse>>> getAllByEventId(
-            @PathVariable("eventId") Long eventId) {
+    public ResponseEntity<ApiResponse<List<DiaMsmeParticipantResponse>>> getAllByEventName(
+            @PathVariable("eventName") String eventName) {
         log.info(
-                "Received request to fetch DIA MSME Participants for DIA Capacity Building Program"
-                        + " ID: {}",
-                eventId);
+                "Received request to fetch DIA MSME Participants for event: {}",
+                eventName);
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "DIA MSME Participants fetched successfully",
-                        service.getAllByEventId(eventId)));
+                        service.getAllByEventName(eventName)));
     }
 
     @PutMapping("/{id}")

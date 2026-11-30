@@ -42,4 +42,9 @@ public class CapacityBuildingServiceImpl implements CapacityBuildingService {
                 normalizedSource);
         return repository.findAll(fromDate, toDate, normalizedSource);
     }
+
+    @Override
+    public List<String> getAllEventNames() {
+        return repository.findAllEventNames();
+    }
 }

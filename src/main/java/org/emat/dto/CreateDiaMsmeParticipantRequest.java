@@ -5,8 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.emat.dto.serializer.PiiIdDecryptDeserializer;
-import org.emat.dto.serializer.PiiIdEncryptSerializer;
 import org.emat.dto.serializer.PiiStringDecryptDeserializer;
 import org.emat.dto.serializer.PiiStringEncryptSerializer;
 import tools.jackson.databind.annotation.JsonDeserialize;
@@ -19,9 +17,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
 @Builder
 public class CreateDiaMsmeParticipantRequest {
 
-    @JsonSerialize(using = PiiIdEncryptSerializer.class)
-    @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
-    private Long eventId;
+    private String eventName;
 
     private String msmeName;
     private Boolean firstTimeParticipant;
