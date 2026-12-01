@@ -10,5 +10,6 @@ public enum Role {
     SIDBI_RO,
     SIDBI_HO_MAKER,
     SIDBI_HO_CHECKER,
-    CLUSTER_EXPERT
+    CLUSTER_EXPERT,
+    ADMINISTRATOR
 }
