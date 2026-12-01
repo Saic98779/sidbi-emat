@@ -5,13 +5,17 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.BseRecommendationResponse;
 import org.emat.dto.CreateBseRecommendationRequest;
+import org.emat.dto.CreateUserRequest;
 import org.emat.dto.UpdateBseRecommendationRequest;
 import org.emat.entity.IndustryAssociationBseRecommendation;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.entity.User;
+import org.emat.enums.Role;
 import org.emat.mapper.IndustryAssociationBseRecommendationMapper;
 import org.emat.repository.IndustryAssociationBseRecommendationRepository;
+import org.emat.repository.UserRepository;
 import org.emat.service.IndustryAssociationBseRecommendationService;
+import org.emat.service.UserService;
 import org.emat.util.CommonUtil;
 import org.emat.validator.IndustryAssociationBseRecommendationValidator;
 import org.springframework.stereotype.Service;
@@ -23,9 +27,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class IndustryAssociationBseRecommendationServiceImpl
         implements IndustryAssociationBseRecommendationService {
 
+    private static final String RECOMMENDED = "Recommended";
+    private static final String DEFAULT_BSE_PASSWORD = "Password@123";
+
     private final IndustryAssociationBseRecommendationRepository bseRecommendationRepository;
     private final IndustryAssociationBseRecommendationMapper bseRecommendationMapper;
     private final IndustryAssociationBseRecommendationValidator bseRecommendationValidator;
+    private final UserRepository userRepository;
+    private final UserService userService;
     private final CommonUtil commonUtil;
 
     @Override
@@ -94,7 +103,43 @@ public class IndustryAssociationBseRecommendationServiceImpl
                 bseRecommendationRepository.save(bseRecommendation);
         log.info("BSE recommendation updated successfully with ID: {}", id);
 
+        createBseUserIfRecommended(
+                request.getCommitteeRecommendation(),
+                request.getEmailId(),
+                request.getBseName(),
+                request.getMobileNumber(),
+                request.getState(),
+                request.getDistrict()
+        );
+
         return bseRecommendationMapper.toResponse(updated);
+    }
+
+    private void createBseUserIfRecommended(
+            String committeeRecommendation, String emailId, String bseName, String mobileNumber,String state,String district) {
+        if (!RECOMMENDED.equals(committeeRecommendation)) {
+            return;
+        }
+        if (emailId == null || emailId.isBlank()) {
+            log.warn("Skipping BSE user creation: emailId is not provided");
+            return;
+        }
+        if (userRepository.existsByUsername(emailId) || userRepository.existsByEmail(emailId)) {
+            log.info("Skipping BSE user creation: user already exists for {}", emailId);
+            return;
+        }
+
+        CreateUserRequest userRequest = new CreateUserRequest();
+        userRequest.setUsername(emailId);
+        userRequest.setPassword(DEFAULT_BSE_PASSWORD);
+        userRequest.setEmail(emailId);
+        userRequest.setFirstName(bseName);
+        userRequest.setContactNo(mobileNumber);
+        userRequest.setRole(Role.BSE);
+        userRequest.setDistrict(district);
+        userRequest.setState(state);
+        userService.createUser(userRequest);
+        log.info("Created BSE user with username {}", emailId);
     }
 
     @Override
