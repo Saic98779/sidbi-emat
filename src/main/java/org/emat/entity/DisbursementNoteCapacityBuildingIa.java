@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import org.emat.enums.Status;
 
 /**
@@ -69,25 +70,11 @@ public class DisbursementNoteCapacityBuildingIa extends BaseEntity {
     @Column(name = "NATURE_OF_PAYMENT", length = 2500)
     private String natureOfPayment;
 
-    // Invoice Date
-    @Column(name = "INVOICE_DATE")
-    private LocalDate invoiceDate;
-
-    // Invoice Number
-    @Column(name = "INVOICE_NUMBER")
-    private String invoiceNumber;
-
-    // Value of service/Items supplied
-    @Column(name = "VALUE_OF_SERVICE_ITEMS_SUPPLIED")
-    private BigDecimal valueOfServiceItemsSupplied;
-
-    // IGST @18%
-    @Column(name = "IGST_AT_18_PERCENT")
-    private BigDecimal igstAt18Percent;
-
-    // Total amount
-    @Column(name = "TOTAL_AMOUNT")
-    private BigDecimal totalAmount;
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "DISBURSEMENT_NOTE_CB_IA_INVOICE",
+            joinColumns = @JoinColumn(name = "NOTE_ID"))
+    private List<Invoice> invoices;
 
     // Applicability of TDS
     @Column(name = "TDS_APPLICABLE")

@@ -1,10 +1,13 @@
 package org.emat.mapper;
 
+import java.util.List;
 import org.emat.dto.CreateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.DisbursementNoteCapacityBuildingIaResponse;
+import org.emat.dto.InvoiceDto;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.entity.DisbursementNoteCapacityBuildingIa;
 import org.emat.entity.IndustryAssociationRegistration;
+import org.emat.entity.Invoice;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -23,11 +26,7 @@ public class DisbursementNoteCapacityBuildingIaMapper {
                 .disbursedTillDate(request.getDisbursedTillDate())
                 .disbursementSought(request.getDisbursementSought())
                 .natureOfPayment(request.getNatureOfPayment())
-                .invoiceDate(request.getInvoiceDate())
-                .invoiceNumber(request.getInvoiceNumber())
-                .valueOfServiceItemsSupplied(request.getValueOfServiceItemsSupplied())
-                .igstAt18Percent(request.getIgstAt18Percent())
-                .totalAmount(request.getTotalAmount())
+                .invoices(toInvoiceEntities(request.getInvoices()))
                 .tdsApplicable(request.getTdsApplicable())
                 .tdsNotApplicableReason(request.getTdsNotApplicableReason())
                 .amountRecommendedForDisbursement(request.getAmountRecommendedForDisbursement())
@@ -56,13 +55,7 @@ public class DisbursementNoteCapacityBuildingIaMapper {
             note.setDisbursementSought(request.getDisbursementSought());
         if (request.getNatureOfPayment() != null)
             note.setNatureOfPayment(request.getNatureOfPayment());
-        if (request.getInvoiceDate() != null) note.setInvoiceDate(request.getInvoiceDate());
-        if (request.getInvoiceNumber() != null) note.setInvoiceNumber(request.getInvoiceNumber());
-        if (request.getValueOfServiceItemsSupplied() != null)
-            note.setValueOfServiceItemsSupplied(request.getValueOfServiceItemsSupplied());
-        if (request.getIgstAt18Percent() != null)
-            note.setIgstAt18Percent(request.getIgstAt18Percent());
-        if (request.getTotalAmount() != null) note.setTotalAmount(request.getTotalAmount());
+        if (request.getInvoices() != null) note.setInvoices(toInvoiceEntities(request.getInvoices()));
         if (request.getTdsApplicable() != null) note.setTdsApplicable(request.getTdsApplicable());
         if (request.getTdsNotApplicableReason() != null)
             note.setTdsNotApplicableReason(request.getTdsNotApplicableReason());
@@ -98,11 +91,7 @@ public class DisbursementNoteCapacityBuildingIaMapper {
                 .disbursedTillDate(note.getDisbursedTillDate())
                 .disbursementSought(note.getDisbursementSought())
                 .natureOfPayment(note.getNatureOfPayment())
-                .invoiceDate(note.getInvoiceDate())
-                .invoiceNumber(note.getInvoiceNumber())
-                .valueOfServiceItemsSupplied(note.getValueOfServiceItemsSupplied())
-                .igstAt18Percent(note.getIgstAt18Percent())
-                .totalAmount(note.getTotalAmount())
+                .invoices(toInvoiceDtos(note.getInvoices()))
                 .tdsApplicable(note.getTdsApplicable())
                 .tdsNotApplicableReason(note.getTdsNotApplicableReason())
                 .amountRecommendedForDisbursement(note.getAmountRecommendedForDisbursement())
@@ -119,5 +108,41 @@ public class DisbursementNoteCapacityBuildingIaMapper {
                 .updatedBy(note.getUpdatedBy())
                 .isActive(note.getIsActive())
                 .build();
+    }
+
+    private List<Invoice> toInvoiceEntities(List<InvoiceDto> invoices) {
+        if (invoices == null) return null;
+        return invoices.stream()
+                .map(
+                        invoice ->
+                                Invoice.builder()
+                                        .invoiceDate(invoice.getInvoiceDate())
+                                        .invoiceNumber(invoice.getInvoiceNumber())
+                                        .valueOfServiceItemsSupplied(
+                                                invoice.getValueOfServiceItemsSupplied())
+                                        .igstAt18Percent(invoice.getIgstAt18Percent())
+                                        .totalAmount(invoice.getTotalAmount())
+                                        .eventOrExposureVisitName(
+                                                invoice.getEventOrExposureVisitName())
+                                        .build())
+                .toList();
+    }
+
+    private List<InvoiceDto> toInvoiceDtos(List<Invoice> invoices) {
+        if (invoices == null) return null;
+        return invoices.stream()
+                .map(
+                        invoice ->
+                                InvoiceDto.builder()
+                                        .invoiceDate(invoice.getInvoiceDate())
+                                        .invoiceNumber(invoice.getInvoiceNumber())
+                                        .valueOfServiceItemsSupplied(
+                                                invoice.getValueOfServiceItemsSupplied())
+                                        .igstAt18Percent(invoice.getIgstAt18Percent())
+                                        .totalAmount(invoice.getTotalAmount())
+                                        .eventOrExposureVisitName(
+                                                invoice.getEventOrExposureVisitName())
+                                        .build())
+                .toList();
     }
 }
