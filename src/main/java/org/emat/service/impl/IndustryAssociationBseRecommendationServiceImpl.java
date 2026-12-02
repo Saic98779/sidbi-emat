@@ -105,11 +105,11 @@ public class IndustryAssociationBseRecommendationServiceImpl
 
         createBseUserIfRecommended(
                 request.getCommitteeRecommendation(),
-                request.getEmailId(),
-                request.getBseName(),
-                request.getMobileNumber(),
-                request.getState(),
-                request.getDistrict()
+                updated.getEmailId(),
+                updated.getBseName(),
+                updated.getMobileNumber(),
+                updated.getState(),
+                updated.getDistrict()
         );
 
         return bseRecommendationMapper.toResponse(updated);
