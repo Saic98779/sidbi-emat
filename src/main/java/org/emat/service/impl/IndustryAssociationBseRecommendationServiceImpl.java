@@ -3,6 +3,7 @@ package org.emat.service.impl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.emat.dto.BseIndustryAssociationResponse;
 import org.emat.dto.BseRecommendationResponse;
 import org.emat.dto.CreateBseRecommendationRequest;
 import org.emat.dto.CreateUserRequest;
@@ -11,15 +12,20 @@ import org.emat.entity.IndustryAssociationBseRecommendation;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.entity.User;
 import org.emat.enums.Role;
+import org.emat.mapper.IndustryAssociationAppraisalMapper;
 import org.emat.mapper.IndustryAssociationBseRecommendationMapper;
+import org.emat.mapper.IndustryAssociationRegistrationMapper;
+import org.emat.repository.IndustryAssociationAppraisalRepository;
 import org.emat.repository.IndustryAssociationBseRecommendationRepository;
 import org.emat.repository.UserRepository;
 import org.emat.service.IndustryAssociationBseRecommendationService;
 import org.emat.service.UserService;
 import org.emat.util.CommonUtil;
 import org.emat.validator.IndustryAssociationBseRecommendationValidator;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -31,7 +37,10 @@ public class IndustryAssociationBseRecommendationServiceImpl
     private static final String DEFAULT_BSE_PASSWORD = "Password@123";
 
     private final IndustryAssociationBseRecommendationRepository bseRecommendationRepository;
+    private final IndustryAssociationAppraisalRepository appraisalRepository;
     private final IndustryAssociationBseRecommendationMapper bseRecommendationMapper;
+    private final IndustryAssociationRegistrationMapper registrationMapper;
+    private final IndustryAssociationAppraisalMapper appraisalMapper;
     private final IndustryAssociationBseRecommendationValidator bseRecommendationValidator;
     private final UserRepository userRepository;
     private final UserService userService;
@@ -201,6 +210,43 @@ public class IndustryAssociationBseRecommendationServiceImpl
                 .findByUserIdAndIaSelectedTrueAndIsActiveTrue(userId)
                 .stream()
                 .map(bseRecommendationMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<BseIndustryAssociationResponse> getIndustryAssociationsForCurrentBse() {
+        User currentUser =
+                commonUtil
+                        .resolveCurrentUser()
+                        .orElseThrow(
+                                () ->
+                                        new IllegalArgumentException(
+                                                "Authenticated user not found"));
+
+        if (currentUser.getRole() != Role.BSE) {
+            throw new AccessDeniedException("BSE role required");
+        }
+
+        String username = currentUser.getUsername();
+        String email =
+                StringUtils.hasText(currentUser.getEmail())
+                        ? currentUser.getEmail()
+                        : username;
+
+        return bseRecommendationRepository
+                .findActiveRegistrationsByBseIdentity(username, email)
+                .stream()
+                .map(
+                        registration ->
+                                BseIndustryAssociationResponse.builder()
+                                        .registration(registrationMapper.toResponse(registration))
+                                        .appraisal(
+                                                appraisalRepository
+                                                        .findByRegistrationId(registration.getId())
+                                                        .map(appraisalMapper::toResponse)
+                                                        .orElse(null))
+                                        .build())
                 .toList();
     }
 }
