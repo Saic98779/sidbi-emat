@@ -5,6 +5,7 @@ import org.emat.dto.CreateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.DisbursementNoteCapacityBuildingIaResponse;
 import org.emat.dto.InvoiceDto;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaRequest;
+import org.emat.entity.DiaExposureVisit;
 import org.emat.entity.DisbursementNoteCapacityBuildingIa;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.entity.Invoice;
@@ -15,15 +16,13 @@ public class DisbursementNoteCapacityBuildingIaMapper {
 
     public DisbursementNoteCapacityBuildingIa toEntity(
             CreateDisbursementNoteCapacityBuildingIaRequest request,
-            IndustryAssociationRegistration registration) {
+            IndustryAssociationRegistration registration,
+            DiaExposureVisit exposureVisit) {
         return DisbursementNoteCapacityBuildingIa.builder()
                 .registration(registration)
-                .industryAssociationName(request.getIndustryAssociationName())
-                .gstinOfIa(request.getGstinOfIa())
-                .gstinNotApplicableReason(request.getGstinNotApplicableReason())
-                .gstinOfSidbi(request.getGstinOfSidbi())
-                .sanctionedAmount(request.getSanctionedAmount())
-                .disbursedTillDate(request.getDisbursedTillDate())
+                .eventId(request.getEventId())
+                .webinarId(request.getWebinarId())
+                .diaExposureVisit(exposureVisit)
                 .disbursementSought(request.getDisbursementSought())
                 .natureOfPayment(request.getNatureOfPayment())
                 .invoices(toInvoiceEntities(request.getInvoices()))
@@ -41,16 +40,8 @@ public class DisbursementNoteCapacityBuildingIaMapper {
     public void applyUpdateRequest(
             DisbursementNoteCapacityBuildingIa note,
             UpdateDisbursementNoteCapacityBuildingIaRequest request) {
-        if (request.getIndustryAssociationName() != null)
-            note.setIndustryAssociationName(request.getIndustryAssociationName());
-        if (request.getGstinOfIa() != null) note.setGstinOfIa(request.getGstinOfIa());
-        if (request.getGstinNotApplicableReason() != null)
-            note.setGstinNotApplicableReason(request.getGstinNotApplicableReason());
-        if (request.getGstinOfSidbi() != null) note.setGstinOfSidbi(request.getGstinOfSidbi());
-        if (request.getSanctionedAmount() != null)
-            note.setSanctionedAmount(request.getSanctionedAmount());
-        if (request.getDisbursedTillDate() != null)
-            note.setDisbursedTillDate(request.getDisbursedTillDate());
+        if (request.getEventId() != null) note.setEventId(request.getEventId());
+        if (request.getWebinarId() != null) note.setWebinarId(request.getWebinarId());
         if (request.getDisbursementSought() != null)
             note.setDisbursementSought(request.getDisbursementSought());
         if (request.getNatureOfPayment() != null)
@@ -83,12 +74,12 @@ public class DisbursementNoteCapacityBuildingIaMapper {
                         note.getRegistration() != null
                                 ? note.getRegistration().getIndustryAssociationName()
                                 : null)
-                .industryAssociationName(note.getIndustryAssociationName())
-                .gstinOfIa(note.getGstinOfIa())
-                .gstinNotApplicableReason(note.getGstinNotApplicableReason())
-                .gstinOfSidbi(note.getGstinOfSidbi())
-                .sanctionedAmount(note.getSanctionedAmount())
-                .disbursedTillDate(note.getDisbursedTillDate())
+                .eventId(note.getEventId())
+                .webinarId(note.getWebinarId())
+                .exposureVisitId(
+                        note.getDiaExposureVisit() != null
+                                ? note.getDiaExposureVisit().getId()
+                                : null)
                 .disbursementSought(note.getDisbursementSought())
                 .natureOfPayment(note.getNatureOfPayment())
                 .invoices(toInvoiceDtos(note.getInvoices()))

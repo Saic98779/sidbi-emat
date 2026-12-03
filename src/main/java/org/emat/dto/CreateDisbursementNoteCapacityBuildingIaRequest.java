@@ -22,12 +22,18 @@ public class CreateDisbursementNoteCapacityBuildingIaRequest {
     @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
     private Long registrationId;
 
-    private String industryAssociationName;
-    private String gstinOfIa;
-    private String gstinNotApplicableReason;
-    private String gstinOfSidbi;
-    private BigDecimal sanctionedAmount;
-    private BigDecimal disbursedTillDate;
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
+    private Long eventId;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
+    private Long webinarId;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
+    private Long exposureVisitId;
+
     private BigDecimal disbursementSought;
     private String natureOfPayment;
     private List<InvoiceDto> invoices;

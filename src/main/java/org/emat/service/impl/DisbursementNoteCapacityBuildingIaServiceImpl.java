@@ -8,6 +8,7 @@ import org.emat.dto.CreateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.DisbursementNoteCapacityBuildingIaResponse;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaStatusRequest;
+import org.emat.entity.DiaExposureVisit;
 import org.emat.entity.DisbursementNoteCapacityBuildingIa;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.enums.Status;
@@ -37,7 +38,9 @@ public class DisbursementNoteCapacityBuildingIaServiceImpl
                 request.getRegistrationId());
         IndustryAssociationRegistration registration =
                 validator.getRegistrationOrThrow(request.getRegistrationId());
-        DisbursementNoteCapacityBuildingIa note = mapper.toEntity(request, registration);
+        DiaExposureVisit exposureVisit = resolveExposureVisit(request.getExposureVisitId());
+        DisbursementNoteCapacityBuildingIa note =
+                mapper.toEntity(request, registration, exposureVisit);
         return mapper.toResponse(repository.save(note));
     }
 
@@ -74,9 +77,16 @@ public class DisbursementNoteCapacityBuildingIaServiceImpl
                 && !request.getRegistrationId().equals(note.getRegistration().getId())) {
             note.setRegistration(validator.getRegistrationOrThrow(request.getRegistrationId()));
         }
+        if (request.getExposureVisitId() != null) {
+            note.setDiaExposureVisit(resolveExposureVisit(request.getExposureVisitId()));
+        }
 
         mapper.applyUpdateRequest(note, request);
         return mapper.toResponse(repository.save(note));
+    }
+
+    private DiaExposureVisit resolveExposureVisit(Long exposureVisitId) {
+        return exposureVisitId == null ? null : validator.getExposureVisitOrThrow(exposureVisitId);
     }
 
     @Override
