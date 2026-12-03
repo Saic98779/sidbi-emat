@@ -1,6 +1,7 @@
 package org.emat.validator;
 
 import lombok.RequiredArgsConstructor;
+import org.emat.entity.DiaExposureVisit;
 import org.emat.entity.DisbursementNoteCapacityBuildingIa;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.exception.EntityNotFoundException;
@@ -20,6 +21,11 @@ public class DisbursementNoteCapacityBuildingIaValidator {
 
     private final DisbursementNoteCapacityBuildingIaRepository repository;
     private final IndustryAssociationRegistrationRepository registrationRepository;
+    private final DiaExposureVisitValidator diaExposureVisitValidator;
+
+    public DiaExposureVisit getExposureVisitOrThrow(Long exposureVisitId) {
+        return diaExposureVisitValidator.getByIdOrThrow(exposureVisitId);
+    }
 
     public IndustryAssociationRegistration getRegistrationOrThrow(Long registrationId) {
         return registrationRepository
