@@ -1,5 +1,6 @@
 package org.emat.service.impl;
 
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.emat.dto.BseSalaryRequest;
@@ -49,6 +50,13 @@ public class BseSalaryServiceImpl implements BseSalaryService {
         return vendorDisbursementRepository.findAll().stream()
                 .map(bseSalaryMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal getDisbursedTillDateByVendorId(Long vendorId) {
+        bseSalaryValidator.getVendorOrThrow(vendorId);
+        return vendorDisbursementRepository.sumRecommendedDisbursementAmountByVendorId(vendorId);
     }
 
     @Override

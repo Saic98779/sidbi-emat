@@ -1,5 +1,6 @@
 package org.emat.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import org.emat.dto.DisbursementCapexRequest;
 import org.emat.dto.DisbursementCapexResponse;
@@ -11,6 +12,8 @@ public interface DisbursementCapexService {
     DisbursementCapexResponse getById(Long id);
 
     DisbursementCapexResponse getByRegistrationId(Long registrationId);
+
+    BigDecimal getDisbursedTillDateByRegistrationId(Long registrationId);
 
     List<DisbursementCapexResponse> getAll();
 
