@@ -29,6 +29,9 @@ public class BseSalaryServiceImpl implements BseSalaryService {
     public BseSalaryResponse create(BseSalaryRequest request) {
         BseSalary entity = new BseSalary();
         bseSalaryMapper.applyCreateFields(entity, request);
+        if (request.getVendorId() != null) {
+            entity.setVendor(bseSalaryValidator.getVendorOrThrow(request.getVendorId()));
+        }
         entity.setMonthlySalaryDetails(
                 bseSalaryMapper.mapCreateDetails(request.getDetails(), entity));
         return bseSalaryMapper.toResponse(vendorDisbursementRepository.save(entity));
@@ -53,6 +56,9 @@ public class BseSalaryServiceImpl implements BseSalaryService {
     public BseSalaryResponse update(Long id, BseSalaryUpdateRequest request) {
         BseSalary entity = bseSalaryValidator.getByIdOrThrow(id);
         bseSalaryMapper.applyUpdateFields(entity, request);
+        if (request.getVendorId() != null) {
+            entity.setVendor(bseSalaryValidator.getVendorOrThrow(request.getVendorId()));
+        }
         if (request.getDetails() != null) {
             entity.getMonthlySalaryDetails().clear();
             entity.getMonthlySalaryDetails()

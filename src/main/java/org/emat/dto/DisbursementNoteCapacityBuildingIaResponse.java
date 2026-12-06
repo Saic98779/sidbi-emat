@@ -45,7 +45,7 @@ public class DisbursementNoteCapacityBuildingIaResponse {
     private String accountCodeForPayment;
     private String gtCommentsOnEventOutcomeImpact;
     private String compliancePreDisbursementTerms;
-    private String recommendation;
+    private Boolean recommendation;
 
     private Status status;
     private String remark;

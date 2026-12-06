@@ -28,6 +28,11 @@ public class BseRecommendationResponse {
     // Vendor Details
 
     @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    private Long vendorId;
+
+    private String vendorName;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
     private Long userId;
 
     private String userName;

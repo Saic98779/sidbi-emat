@@ -11,6 +11,7 @@ import org.emat.dto.UpdateBseRecommendationRequest;
 import org.emat.entity.IndustryAssociationBseRecommendation;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.entity.User;
+import org.emat.entity.Vendor;
 import org.emat.enums.Role;
 import org.emat.mapper.IndustryAssociationAppraisalMapper;
 import org.emat.mapper.IndustryAssociationBseRecommendationMapper;
@@ -54,11 +55,11 @@ public class IndustryAssociationBseRecommendationServiceImpl
 
         IndustryAssociationRegistration registration =
                 bseRecommendationValidator.getRegistrationOrThrow(request.getRegistrationId());
-        User user = bseRecommendationValidator.getUserOrNull(request.getUserId());
+        Vendor vendor = bseRecommendationValidator.getVendorOrNull(request.getVendorId());
 
         IndustryAssociationBseRecommendation bseRecommendation =
                 bseRecommendationMapper.toEntity(
-                        request, registration, user, commonUtil.getCurrentUsername());
+                        request, registration, vendor, commonUtil.getCurrentUsername());
 
         IndustryAssociationBseRecommendation saved =
                 bseRecommendationRepository.save(bseRecommendation);
@@ -103,10 +104,10 @@ public class IndustryAssociationBseRecommendationServiceImpl
 
         IndustryAssociationBseRecommendation bseRecommendation =
                 bseRecommendationValidator.getActiveRecommendationOrThrow(id);
-        User user = bseRecommendationValidator.getUserOrNull(request.getUserId());
+        Vendor vendor = bseRecommendationValidator.getVendorOrNull(request.getVendorId());
 
         bseRecommendationMapper.applyUpdateRequest(
-                request, bseRecommendation, user, commonUtil.getCurrentUsername());
+                request, bseRecommendation, vendor, commonUtil.getCurrentUsername());
 
         IndustryAssociationBseRecommendation updated =
                 bseRecommendationRepository.save(bseRecommendation);
@@ -118,8 +119,7 @@ public class IndustryAssociationBseRecommendationServiceImpl
                 updated.getBseName(),
                 updated.getMobileNumber(),
                 updated.getState(),
-                updated.getDistrict()
-        );
+                updated.getDistrict());
 
         return bseRecommendationMapper.toResponse(updated);
     }
@@ -205,9 +205,9 @@ public class IndustryAssociationBseRecommendationServiceImpl
     }
 
     @Override
-    public List<BseRecommendationResponse> getSelectedBseByVendor(Long userId) {
+    public List<BseRecommendationResponse> getSelectedBseByVendor(Long vendorId) {
         return bseRecommendationRepository
-                .findByUserIdAndIaSelectedTrueAndIsActiveTrue(userId)
+                .findByVendorIdAndIaSelectedTrueAndIsActiveTrue(vendorId)
                 .stream()
                 .map(bseRecommendationMapper::toResponse)
                 .toList();

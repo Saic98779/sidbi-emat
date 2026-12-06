@@ -22,51 +22,20 @@ public class BseSalary extends BaseEntity {
     @Column(name = "ID")
     private Long id;
 
-    @Column(name = "GSTIN_OF_AGENCY")
-    private String gstinOfAgency;
-
-    @Column(name = "REASON_FOR_NO_GSTIN")
-    private String reasonForNoGstin;
-
-    @Column(name = "GSTIN_OF_SIDBI")
-    private String gstinOfSdbi;
-
-    @Column(name = "SANCTIONED_AMOUNT")
-    private BigDecimal sanctionedAmount;
-
-    @Column(name = "DISBURSED_TILL_DATE")
-    private BigDecimal disbursedTillDate;
-
     @Column(name = "DISBURSEMENT_SOUGHT_IN")
     private BigDecimal disbursementSoughtIn;
 
     @Column(name = "NATURE_OF_PAYMENT", length = 2500)
     private String natureOfPayment;
 
-    // Invoice details
-    @Column(name = "INVOICE_DATE")
-    private LocalDate invoiceDate;
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "DISBURSEMENT_BSE_SALARY_IA_INVOICE",
+            joinColumns = @JoinColumn(name = "NOTE_ID"))
+    private List<Invoice> invoices;
 
-    @Column(name = "INVOICE_NUMBER")
-    private String invoiceNumber;
-
-    @Column(name = "DETAILS_OF_ITEMS", length = 2500)
-    private String detailsOfItems;
-
-    @Column(name = "INVOICE_VALUE")
-    private BigDecimal invoiceValue;
-
-    @Column(name = "GST_AMOUNT")
-    private BigDecimal gstAmount;
-
-    @Column(name = "TOTAL_AMOUNT")
-    private BigDecimal totalAmount;
-
-    @Column(name = "TDS_APPLICABLE")
-    private Boolean tdsApplicable;
-
-    @Column(name = "TDS_NOT_APPLICABLE_REASON")
-    private String tdsNotApplicableReason;
+    @Column(name = "COMPLIANCE_TERMS", length = 2500)
+    private String complianceTerms;
 
     @Column(name = "RECOMMENDED_DISBURSEMENT_AMOUNT")
     private BigDecimal recommendedDisbursementAmount;
@@ -74,11 +43,8 @@ public class BseSalary extends BaseEntity {
     @Column(name = "ACCOUNT_CODE")
     private String accountCode;
 
-    @Column(name = "COMPLIANCE_TERMS", length = 2500)
-    private String complianceTerms;
-
     @Column(name = "RECOMMENDATION", length = 2500)
-    private String recommendation;
+    private Boolean recommendation;
 
     // Workflow
     @Column(name = "STATUS")
@@ -95,4 +61,9 @@ public class BseSalary extends BaseEntity {
 
     @OneToMany(mappedBy = "bseSalary", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MonthlySalaryDetails> monthlySalaryDetails = new ArrayList<>();
+
+    //manpower agency
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "VENDOR_ID")
+    private Vendor vendor;
 }

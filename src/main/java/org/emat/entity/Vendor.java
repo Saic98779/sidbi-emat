@@ -2,6 +2,9 @@ package org.emat.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -25,6 +28,7 @@ public class Vendor {
     @Column(name = "VENDOR_NAME")
     private String vendorName;
 
+    //Manpower Agency Name
     @Column(name = "COMPANY_NAME")
     private String companyName;
 
@@ -40,6 +44,7 @@ public class Vendor {
     @Column(name = "CONTACT_NO")
     private String contactNo;
 
+    //GSTIN of the Agency
     @Column(name = "GST_NO")
     private String gstNo;
 
@@ -88,4 +93,17 @@ public class Vendor {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "USER_ID", referencedColumnName = "ID")
     private User user;
+
+    @Column(name = "GST_APPLICABLE")
+    private Boolean gstApplicable;
+
+    // If TDS not applicable (Reason for not applicable)
+    @Column(name = "GST_NOT_APPLICABLE_REASON", length = 2500)
+    private String gstNotApplicableReason;
+
+    /** BSEs hired under this vendor. Empty at vendor creation. */
+    @OneToMany(mappedBy = "vendor", fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<IndustryAssociationBseRecommendation> bseRecommendationList = new ArrayList<>();
+
 }

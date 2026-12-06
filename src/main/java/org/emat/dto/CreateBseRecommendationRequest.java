@@ -38,6 +38,11 @@ public class CreateBseRecommendationRequest {
     @JsonSerialize(using = PiiIdEncryptSerializer.class)
     @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
     @Positive
+    private Long vendorId;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
+    @Positive
     private Long userId;
     private Boolean iaSelected;
     // BSE Details

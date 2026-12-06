@@ -88,7 +88,7 @@ public class DisbursementNoteCapacityBuildingIa extends BaseEntity {
 
     // Recommendation
     @Column(name = "RECOMMENDATION", length = 2500)
-    private String recommendation;//sde
+    private Boolean recommendation;//sde
 
     @Column(name = "STATUS")
     private Status status;
