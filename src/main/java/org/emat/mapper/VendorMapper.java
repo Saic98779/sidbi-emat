@@ -28,6 +28,8 @@ public class VendorMapper {
         vendor.setIfscCode(request.getIfscCode());
         vendor.setBranchName(request.getBranchName());
         vendor.setActive(request.getActive());
+        vendor.setGstApplicable(request.getGstApplicable());
+        vendor.setGstNotApplicableReason(request.getGstNotApplicableReason());
     }
 
     public VendorResponseDTO toResponse(Vendor vendor) {
@@ -51,6 +53,8 @@ public class VendorMapper {
         response.setIfscCode(vendor.getIfscCode());
         response.setBranchName(vendor.getBranchName());
         response.setActive(vendor.getActive());
+        response.setGstApplicable(vendor.getGstApplicable());
+        response.setGstNotApplicableReason(vendor.getGstNotApplicableReason());
         response.setCreatedBy(vendor.getCreatedBy());
         response.setCreatedDate(vendor.getCreatedDate());
         response.setUpdatedBy(vendor.getUpdatedBy());

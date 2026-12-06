@@ -42,6 +42,8 @@ public class VendorResponseDTO {
 
     private String branchName;
     private Boolean active;
+    private Boolean gstApplicable;
+    private String gstNotApplicableReason;
     private String createdBy;
     private LocalDateTime createdDate;
     private String updatedBy;

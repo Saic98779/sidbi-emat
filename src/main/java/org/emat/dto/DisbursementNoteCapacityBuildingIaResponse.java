@@ -26,12 +26,16 @@ public class DisbursementNoteCapacityBuildingIaResponse {
     private Long registrationId;
 
     private String registrationName;
-    private String industryAssociationName;
-    private String gstinOfIa;
-    private String gstinNotApplicableReason;
-    private String gstinOfSidbi;
-    private BigDecimal sanctionedAmount;
-    private BigDecimal disbursedTillDate;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    private Long eventId;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    private Long webinarId;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    private Long exposureVisitId;
+
     private BigDecimal disbursementSought;
     private String natureOfPayment;
     private List<InvoiceDto> invoices;
@@ -41,7 +45,7 @@ public class DisbursementNoteCapacityBuildingIaResponse {
     private String accountCodeForPayment;
     private String gtCommentsOnEventOutcomeImpact;
     private String compliancePreDisbursementTerms;
-    private String recommendation;
+    private Boolean recommendation;
 
     private Status status;
     private String remark;

@@ -38,37 +38,23 @@ public class DisbursementNoteCapacityBuildingIa extends BaseEntity {
     @JoinColumn(name = "REGISTRATION_ID", nullable = false)
     private IndustryAssociationRegistration registration;
 
-    // Industry Association Name
-    @Column(name = "INDUSTRY_ASSOCIATION_NAME")
-    private String industryAssociationName;
-
-    // GSTIN of IA
-    @Column(name = "GSTIN_OF_IA")
-    private String gstinOfIa;
-
-    // If GSTIN not applicable (Reason for not applicable)
-    @Column(name = "GSTIN_NOT_APPLICABLE_REASON", length = 2500)
-    private String gstinNotApplicableReason;
-
-    // GSTIN of SIDBI
-    @Column(name = "GSTIN_OF_SIDBI")
-    private String gstinOfSidbi;
-
-    // Sanctioned Amount (in Rs.)
-    @Column(name = "SANCTIONED_AMOUNT")
-    private BigDecimal sanctionedAmount;
-
-    // Disbursed till date (in Rs.)
-    @Column(name = "DISBURSED_TILL_DATE")
-    private BigDecimal disbursedTillDate;
+    // Nature of Payment
+    @Column(name = "NATURE_OF_PAYMENT", length = 2500)
+    private String natureOfPayment;
 
     // Disbursement sought (in Rs.)
     @Column(name = "DISBURSEMENT_SOUGHT")
     private BigDecimal disbursementSought;
 
-    // Nature of Payment
-    @Column(name = "NATURE_OF_PAYMENT", length = 2500)
-    private String natureOfPayment;
+    @Column(name = "EVENT_ID")
+    private Long eventId;
+
+    @Column(name = "WEBINAR_ID")
+    private Long webinarId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "EXPOSURE_VISIT_ID", nullable = true)
+    private DiaExposureVisit diaExposureVisit;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
@@ -102,7 +88,7 @@ public class DisbursementNoteCapacityBuildingIa extends BaseEntity {
 
     // Recommendation
     @Column(name = "RECOMMENDATION", length = 2500)
-    private String recommendation;
+    private Boolean recommendation;//sde
 
     @Column(name = "STATUS")
     private Status status;
