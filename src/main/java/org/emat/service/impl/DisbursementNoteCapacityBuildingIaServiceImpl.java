@@ -1,5 +1,6 @@
 package org.emat.service.impl;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -58,6 +59,16 @@ public class DisbursementNoteCapacityBuildingIaServiceImpl
                 "Fetching Disbursement Note Capacity Building IA for registration ID: {}",
                 registrationId);
         return mapper.toResponse(validator.getByRegistrationIdOrThrow(registrationId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal getDisbursedTillDateByRegistrationId(Long registrationId) {
+        log.debug(
+                "Fetching disbursed till date (sum of amountRecommendedForDisbursement) for registration ID: {}",
+                registrationId);
+        validator.getRegistrationOrThrow(registrationId);
+        return repository.sumAmountRecommendedForDisbursementByRegistrationId(registrationId);
     }
 
     @Override

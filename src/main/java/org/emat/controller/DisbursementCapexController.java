@@ -1,5 +1,6 @@
 package org.emat.controller;
 
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.emat.dto.ApiResponse;
@@ -42,6 +43,16 @@ public class DisbursementCapexController {
                 ApiResponse.success(
                         "Disbursement capex fetched successfully",
                         disbursementCapexService.getByRegistrationId(registrationId)));
+    }
+
+    @GetMapping("/registration/{registrationId}/disbursed-till-date")
+    public ResponseEntity<ApiResponse<BigDecimal>> getDisbursedTillDateByRegistrationId(
+            @PathVariable Long registrationId) {
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Disbursed till date fetched successfully",
+                        disbursementCapexService.getDisbursedTillDateByRegistrationId(
+                                registrationId)));
     }
 
     @GetMapping

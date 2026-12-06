@@ -1,5 +1,6 @@
 package org.emat.controller;
 
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +47,16 @@ public class BseSalaryController {
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "BSE salaries fetched successfully", bseSalaryService.getAll()));
+    }
+
+    @GetMapping("/vendor/{vendorId}/disbursed-till-date")
+    @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('bseSalaryRead'))")
+    public ResponseEntity<ApiResponse<BigDecimal>> getDisbursedTillDateByVendorId(
+            @PathVariable Long vendorId) {
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Disbursed till date fetched successfully",
+                        bseSalaryService.getDisbursedTillDateByVendorId(vendorId)));
     }
 
     @GetMapping("/approved-industry-associations")
