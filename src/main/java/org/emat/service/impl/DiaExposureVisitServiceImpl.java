@@ -4,6 +4,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.CreateDiaExposureVisitRequest;
+import org.emat.dto.DiaExposureVisitDropdownResponse;
 import org.emat.dto.DiaExposureVisitResponse;
 import org.emat.dto.UpdateDiaExposureVisitRequest;
 import org.emat.entity.DiaExposureVisit;
@@ -43,6 +44,15 @@ public class DiaExposureVisitServiceImpl implements DiaExposureVisitService {
     public List<DiaExposureVisitResponse> getAll() {
         log.debug("Fetching all active DIA Exposure Visits");
         return repository.findAllByIsActiveTrue().stream().map(mapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DiaExposureVisitDropdownResponse> getDropdownByRegistrationId(Long registrationId) {
+        log.debug("Fetching DIA Exposure Visit dropdown for registration ID: {}", registrationId);
+        return repository.findAllByIndustryAssociationIdAndIsActiveTrue(registrationId).stream()
+                .map(mapper::toDropdownResponse)
+                .toList();
     }
 
     @Override
