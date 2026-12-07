@@ -36,7 +36,11 @@ public class BseSalaryMapper {
         applyIfNotNull(request.getDisbursementSoughtIn(), entity::setDisbursementSoughtIn);
         applyIfNotNull(request.getNatureOfPayment(), entity::setNatureOfPayment);
         if (request.getInvoices() != null) {
-            entity.setInvoices(toInvoiceEntities(request.getInvoices()));
+            if (entity.getInvoices() == null) {
+                entity.setInvoices(new ArrayList<>());
+            }
+            entity.getInvoices().clear();
+            entity.getInvoices().addAll(toInvoiceEntities(request.getInvoices()));
         }
         applyIfNotNull(request.getComplianceTerms(), entity::setComplianceTerms);
         applyIfNotNull(

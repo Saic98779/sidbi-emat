@@ -46,7 +46,13 @@ public class DisbursementNoteCapacityBuildingIaMapper {
             note.setDisbursementSought(request.getDisbursementSought());
         if (request.getNatureOfPayment() != null)
             note.setNatureOfPayment(request.getNatureOfPayment());
-        if (request.getInvoices() != null) note.setInvoices(toInvoiceEntities(request.getInvoices()));
+        if (request.getInvoices() != null) {
+            if (note.getInvoices() == null) {
+                note.setInvoices(new java.util.ArrayList<>());
+            }
+            note.getInvoices().clear();
+            note.getInvoices().addAll(toInvoiceEntities(request.getInvoices()));
+        }
         if (request.getTdsApplicable() != null) note.setTdsApplicable(request.getTdsApplicable());
         if (request.getTdsNotApplicableReason() != null)
             note.setTdsNotApplicableReason(request.getTdsNotApplicableReason());
