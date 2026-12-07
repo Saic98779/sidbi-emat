@@ -24,5 +24,5 @@ public class UpdateSidbiSdeRequest {
     private String mobileNo;
     @JsonSerialize(using = PiiIdEncryptSerializer.class)
     @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
-    private String regionalOfficeId;
+    private Long regionalOfficeId;
 }
