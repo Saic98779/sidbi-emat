@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.ApiResponse;
 import org.emat.dto.CreateDiaExposureVisitRequest;
+import org.emat.dto.DiaExposureVisitDropdownResponse;
 import org.emat.dto.DiaExposureVisitResponse;
 import org.emat.dto.UpdateDiaExposureVisitRequest;
 import org.emat.service.DiaExposureVisitService;
@@ -49,6 +50,19 @@ public class DiaExposureVisitController {
         log.info("Received request to fetch all DIA Exposure Visits");
         return ResponseEntity.ok(
                 ApiResponse.success("DIA Exposure Visits fetched successfully", service.getAll()));
+    }
+
+    @GetMapping("/registration/{registrationId}")
+    @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('diaExposureVisitRead'))")
+    public ResponseEntity<ApiResponse<List<DiaExposureVisitDropdownResponse>>>
+            getDropdownByRegistrationId(@PathVariable("registrationId") Long registrationId) {
+        log.info(
+                "Received request to fetch DIA Exposure Visit dropdown for registration ID: {}",
+                registrationId);
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "DIA Exposure Visit dropdown fetched successfully",
+                        service.getDropdownByRegistrationId(registrationId)));
     }
 
     @PutMapping("/{id}")
