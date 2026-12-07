@@ -9,4 +9,7 @@ import org.springframework.stereotype.Repository;
 public interface DiaExposureVisitRepository extends JpaRepository<DiaExposureVisit, Long> {
 
     List<DiaExposureVisit> findAllByIsActiveTrue();
+
+    List<DiaExposureVisit> findAllByIndustryAssociationIdAndIsActiveTrue(
+            Long industryAssociationId);
 }

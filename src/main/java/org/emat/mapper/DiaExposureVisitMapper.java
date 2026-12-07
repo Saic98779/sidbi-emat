@@ -1,6 +1,7 @@
 package org.emat.mapper;
 
 import org.emat.dto.CreateDiaExposureVisitRequest;
+import org.emat.dto.DiaExposureVisitDropdownResponse;
 import org.emat.dto.DiaExposureVisitResponse;
 import org.emat.dto.UpdateDiaExposureVisitRequest;
 import org.emat.entity.DiaExposureVisit;
@@ -60,6 +61,13 @@ public class DiaExposureVisitMapper {
         if (request.getFeedbackCollected() != null)
             visit.setFeedbackCollected(request.getFeedbackCollected());
         if (request.getFeedbackPath() != null) visit.setFeedbackPath(request.getFeedbackPath());
+    }
+
+    public DiaExposureVisitDropdownResponse toDropdownResponse(DiaExposureVisit visit) {
+        return DiaExposureVisitDropdownResponse.builder()
+                .id(visit.getId())
+                .name(visit.getTheme())
+                .build();
     }
 
     public DiaExposureVisitResponse toResponse(DiaExposureVisit visit) {
