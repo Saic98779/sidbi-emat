@@ -32,7 +32,13 @@ public class DisbursementCapexMapper {
             DisbursementCapex existing, DisbursementCapexRequest request) {
         existing.setDisbursementSought(request.getDisbursementSought());
         existing.setInvoiceDate(request.getInvoiceDate());
-        existing.setInvoices(toInvoiceEntities(request.getInvoices()));
+        if (request.getInvoices() != null) {
+            if (existing.getInvoices() == null) {
+                existing.setInvoices(new java.util.ArrayList<>());
+            }
+            existing.getInvoices().clear();
+            existing.getInvoices().addAll(toInvoiceEntities(request.getInvoices()));
+        }
         existing.setNatureOfPayment(request.getNatureOfPayment());
         existing.setPreDisbursementCompliance(request.getPreDisbursementCompliance());
         existing.setGtCapexVerificationComments(request.getGtCapexVerificationComments());

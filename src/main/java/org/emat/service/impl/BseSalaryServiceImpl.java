@@ -68,6 +68,9 @@ public class BseSalaryServiceImpl implements BseSalaryService {
             entity.setVendor(bseSalaryValidator.getVendorOrThrow(request.getVendorId()));
         }
         if (request.getDetails() != null) {
+            if (entity.getMonthlySalaryDetails() == null) {
+                entity.setMonthlySalaryDetails(new java.util.ArrayList<>());
+            }
             entity.getMonthlySalaryDetails().clear();
             entity.getMonthlySalaryDetails()
                     .addAll(bseSalaryMapper.mapUpdateDetails(request.getDetails(), entity));
