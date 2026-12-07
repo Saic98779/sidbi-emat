@@ -26,5 +26,5 @@ public class UpdateBranchRequest {
     private String contactNo;
     @JsonSerialize(using = PiiIdEncryptSerializer.class)
     @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
-    private String regionalOfficeId;
+    private Long regionalOfficeId;
 }
