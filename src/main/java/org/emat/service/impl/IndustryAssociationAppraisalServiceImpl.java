@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.ApprovalRequest;
 import org.emat.dto.CreateIndustryAssociationAppraisalRequest;
 import org.emat.dto.IndustryAssociationAppraisalResponse;
+import org.emat.dto.IndustryAssociationGrantProposalResponse;
 import org.emat.dto.UpdateIndustryAssociationAppraisalRequest;
 import org.emat.entity.IndustryAssociationAppraisal;
 import org.emat.entity.IndustryAssociationRegistration;
@@ -74,6 +75,22 @@ public class IndustryAssociationAppraisalServiceImpl
         IndustryAssociationAppraisal appraisal =
                 appraisalValidator.getAppraisalByRegistrationOrThrow(registrationId);
         return appraisalMapper.toResponse(appraisal);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public IndustryAssociationGrantProposalResponse getGrantProposalByRegistrationId(
+            Long registrationId) {
+        log.debug(
+                "Fetching Industry Association grant proposal for registration ID: {}",
+                registrationId);
+        IndustryAssociationAppraisal appraisal =
+                appraisalValidator.getAppraisalByRegistrationOrThrow(registrationId);
+        return IndustryAssociationGrantProposalResponse.builder()
+                .grantProposedSalary(appraisal.getGrantProposedSalary())
+                .grantProposedCapex(appraisal.getGrantProposedCapex())
+                .grantProposedCapacityBuilding(appraisal.getGrantProposedCapacityBuilding())
+                .build();
     }
 
     @Override
