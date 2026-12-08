@@ -204,10 +204,11 @@ public class IndustryAssociationBseRecommendationServiceImpl
                 .toList();
     }
 
+
     @Override
     public List<BseRecommendationResponse> getSelectedBseByVendor(Long vendorId) {
         return bseRecommendationRepository
-                .findByVendorIdAndIaSelectedTrueAndIsActiveTrue(vendorId)
+                .findByVendorId(vendorId)
                 .stream()
                 .map(bseRecommendationMapper::toResponse)
                 .toList();

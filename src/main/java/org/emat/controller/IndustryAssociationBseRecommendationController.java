@@ -188,15 +188,15 @@ public class IndustryAssociationBseRecommendationController {
             description =
                     "Fetches all active BSE recommendations mapped to the specified vendor where"
                             + " the recommendation is marked as selected.")
-    @GetMapping("/user/{userId}/selected")
+    @GetMapping("/vendor/{vendorId}/selected")
     @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('bseRecommendationRead'))")
     public ResponseEntity<ApiResponse<List<BseRecommendationResponse>>> getSelectedBseByVendor(
-            @PathVariable @Positive Long userId) {
+            @PathVariable @Positive Long vendorId) {
 
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "BSE recommendations fetched successfully",
-                        bseRecommendationService.getSelectedBseByVendor(userId)));
+                        bseRecommendationService.getSelectedBseByVendor(vendorId)));
     }
 
     @Operation(
