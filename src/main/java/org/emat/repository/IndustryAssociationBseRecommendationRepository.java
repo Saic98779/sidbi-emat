@@ -71,7 +71,7 @@ public interface IndustryAssociationBseRecommendationRepository
 
     List<IndustryAssociationBseRecommendation> findByHoRecommendationIsNullAndIsActiveTrue();
 
-    List<IndustryAssociationBseRecommendation> findByVendorIdAndIaSelectedTrueAndIsActiveTrue(
+    List<IndustryAssociationBseRecommendation> findByVendorId(
             Long userId);
 
     /** Find active industry associations mapped to a BSE by username or email. */
