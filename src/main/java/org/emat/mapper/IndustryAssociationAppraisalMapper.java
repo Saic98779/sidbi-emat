@@ -2,6 +2,10 @@ package org.emat.mapper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.emat.dto.AnnexureVResponse;
 import org.emat.dto.AnnexureVIResponse;
 import org.emat.dto.CreateAnnexureVRequest;
@@ -13,6 +17,7 @@ import org.emat.dto.UpdateAnnexureVIRequest;
 import org.emat.dto.UpdateIndustryAssociationAppraisalRequest;
 import org.emat.entity.AnnexureV;
 import org.emat.entity.AnnexureVI;
+import org.emat.entity.Branch;
 import org.emat.entity.IndustryAssociationAppraisal;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.springframework.stereotype.Component;
@@ -411,8 +416,11 @@ public class IndustryAssociationAppraisalMapper {
                 .id(appraisal.getId())
                 .registrationId(appraisal.getRegistration().getId())
                 .registrationName(appraisal.getRegistration().getIndustryAssociationName())
-                .sidbiBranch(appraisal.getRegistration().getSidbiBranch())
-                .sidbiBranchName(appraisal.getRegistration().getSidbiBranchName())
+                .sidbiBranch(
+                        joinBranches(appraisal.getRegistration().getBranches(), Branch::getBoId))
+                .sidbiBranchName(
+                        joinBranches(
+                                appraisal.getRegistration().getBranches(), Branch::getBranchName))
                 .cibilReportReferenceNo(appraisal.getCibilReportReferenceNo())
                 .cibilReportDate(appraisal.getCibilReportDate())
                 .cibilRanking(appraisal.getCibilRanking())
@@ -564,5 +572,17 @@ public class IndustryAssociationAppraisalMapper {
                                         .maximumCost(annexure.getMaximumCost())
                                         .build())
                 .toList();
+    }
+
+    /** Flattens the registration's mapped branches into a comma-separated, sorted string. */
+    private String joinBranches(Set<Branch> branches, Function<Branch, String> field) {
+        if (branches == null || branches.isEmpty()) {
+            return null;
+        }
+        return branches.stream()
+                .map(field)
+                .filter(Objects::nonNull)
+                .sorted()
+                .collect(Collectors.joining(", "));
     }
 }

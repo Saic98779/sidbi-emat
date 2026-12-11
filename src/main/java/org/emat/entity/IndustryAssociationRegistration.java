@@ -4,11 +4,15 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 /**
@@ -109,12 +113,27 @@ public class IndustryAssociationRegistration extends BaseEntity {
     @Column(name = "NODAL_EMAIL", length = 250)
     private String nodalEmail;
 
-    // SIDBI Details
-    @Column(name = "SIDBI_BRANCH", length = 250)
-    private String sidbiBranch;
+    // SIDBI Details - an IA can be mapped to many SIDBI branches
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "IA_REGISTRATION_BRANCH_MAP",
+            joinColumns = @JoinColumn(name = "REGISTRATION_ID", referencedColumnName = "ID"),
+            inverseJoinColumns = @JoinColumn(name = "BRANCH_ID", referencedColumnName = "ID"))
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Set<Branch> branches = new HashSet<>();
 
-    @Column(name = "SIDBI_BRANCH_NAME", length = 375)
-    private String sidbiBranchName;
+    // SIDBI Regional Offices - an IA can be mapped to many ROs
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "IA_REGISTRATION_RO_MAP",
+            joinColumns = @JoinColumn(name = "REGISTRATION_ID", referencedColumnName = "ID"),
+            inverseJoinColumns = @JoinColumn(name = "RO_ID", referencedColumnName = "ID"))
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Set<RegionalOffice> regionalOffices = new HashSet<>();
 
     // Cluster Details
     @Column(name = "MAPPED_WITH_CLUSTER")
@@ -223,9 +242,16 @@ public class IndustryAssociationRegistration extends BaseEntity {
     @Column(name = "ENVISAGED_IMPACT", length = 625)
     private String envisagedImpact;
 
-    // Assigned SDE (State Development Executive)
-    @Column(name = "SDE", length = 250)
-    private String sde;
+    // Assigned SDEs (State Development Executive) - an IA can have many SDEs
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "IA_REGISTRATION_SDE_MAP",
+            joinColumns = @JoinColumn(name = "REGISTRATION_ID", referencedColumnName = "ID"),
+            inverseJoinColumns = @JoinColumn(name = "SIDBI_SDE_ID", referencedColumnName = "ID"))
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Set<SidbiSde> sdes = new HashSet<>();
 
     // SIDBE approver mapping - stores the actual user who approved
     @ManyToOne(fetch = FetchType.LAZY)

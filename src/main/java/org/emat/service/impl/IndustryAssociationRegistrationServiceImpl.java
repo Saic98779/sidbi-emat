@@ -1,6 +1,8 @@
 package org.emat.service.impl;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.ApprovalRequest;
@@ -14,12 +16,16 @@ import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.entity.User;
 import org.emat.exception.EntityNotFoundException;
 import org.emat.mapper.IndustryAssociationRegistrationMapper;
+import org.emat.repository.BranchRepository;
 import org.emat.repository.IndustryAssociationRegistrationRepository;
+import org.emat.repository.RegionalOfficeRepository;
+import org.emat.repository.SidbiSdeRepository;
 import org.emat.repository.UserRepository;
 import org.emat.service.IndustryAssociationRegistrationService;
 import org.emat.service.StageService;
 import org.emat.util.CommonUtil;
 import org.emat.validator.IndustryAssociationRegistrationValidator;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +47,9 @@ public class IndustryAssociationRegistrationServiceImpl
     private static final Long IA_REGISTRATION_CREATED_STAGE_ID = 1L;
 
     private final IndustryAssociationRegistrationRepository repository;
+    private final BranchRepository branchRepository;
+    private final RegionalOfficeRepository regionalOfficeRepository;
+    private final SidbiSdeRepository sidbiSdeRepository;
     private final UserRepository userRepository;
     private final IndustryAssociationRegistrationMapper registrationMapper;
     private final CommonUtil commonUtil;
@@ -62,6 +71,11 @@ public class IndustryAssociationRegistrationServiceImpl
 
         IndustryAssociationRegistration registration =
                 registrationMapper.toEntity(request, isSidbiSdeCaller, sidbiApprover);
+        applySidbiMappings(
+                registration,
+                request.getBranchIds(),
+                request.getRegionalOfficeIds(),
+                request.getSdeIds());
 
         IndustryAssociationRegistration saved = repository.save(registration);
         log.info(
@@ -90,8 +104,9 @@ public class IndustryAssociationRegistrationServiceImpl
     @Override
     @Transactional(readOnly = true)
     public List<IndustryAssociationRegistrationResponse> getAllRegistrations() {
-        log.debug("Fetching all active Industry Association Registrations");
-        return repository.findAllByIsActiveTrue().stream()
+        String username = commonUtil.getCurrentUsername();
+        log.debug("Fetching active Industry Association Registrations created by: {}", username);
+        return repository.findAllByIsActiveTrueAndCreatedByIgnoreCase(username).stream()
                 .map(registrationMapper::toResponse)
                 .toList();
     }
@@ -103,6 +118,11 @@ public class IndustryAssociationRegistrationServiceImpl
         IndustryAssociationRegistration registration = getRegistrationOrThrow(id);
 
         registrationMapper.applyUpdateRequest(registration, request);
+        applySidbiMappings(
+                registration,
+                request.getBranchIds(),
+                request.getRegionalOfficeIds(),
+                request.getSdeIds());
 
         IndustryAssociationRegistration updated = repository.save(registration);
 
@@ -161,8 +181,14 @@ public class IndustryAssociationRegistrationServiceImpl
     @Override
     @Transactional(readOnly = true)
     public List<IndustryAssociationRegistrationResponse> getRegistrationsByStageId(Long stageId) {
-        log.debug("Fetching Industry Association Registrations for stage ID: {}", stageId);
-        return repository.findAllByIsActiveTrueAndCurrentStageId(stageId).stream()
+        String username = commonUtil.getCurrentUsername();
+        log.debug(
+                "Fetching Industry Association Registrations for stage ID: {} created by: {}",
+                stageId,
+                username);
+        return repository
+                .findAllByIsActiveTrueAndCurrentStageIdAndCreatedByIgnoreCase(stageId, username)
+                .stream()
                 .map(registrationMapper::toResponse)
                 .toList();
     }
@@ -171,6 +197,9 @@ public class IndustryAssociationRegistrationServiceImpl
     @Transactional(readOnly = true)
     public List<RegistrationDropdownDto> getRegistrationDropdown(
             Long stageId, String state, String createdBy, String district) {
+        // Users only ever see their own Industry Associations, so the createdBy filter is
+        // always the logged-in user regardless of what the caller passes.
+        createdBy = commonUtil.getCurrentUsername();
         log.debug(
                 "Fetching registration dropdown with filters stageId={}, state={}, createdBy={}, district={}",
                 stageId,
@@ -178,6 +207,39 @@ public class IndustryAssociationRegistrationServiceImpl
                 createdBy,
                 district);
         return repository.findDropdown(stageId, state, createdBy, district);
+    }
+
+    /**
+     * Replaces the Branch / Regional Office / SDE mappings for each list that is non-null. A null
+     * list leaves that mapping untouched; an empty list clears it.
+     */
+    private void applySidbiMappings(
+            IndustryAssociationRegistration registration,
+            List<Long> branchIds,
+            List<Long> regionalOfficeIds,
+            List<Long> sdeIds) {
+        if (branchIds != null) {
+            registration.setBranches(findAllOrThrow(branchRepository, branchIds, "Branch"));
+        }
+        if (regionalOfficeIds != null) {
+            registration.setRegionalOffices(
+                    findAllOrThrow(regionalOfficeRepository, regionalOfficeIds, "Regional Office"));
+        }
+        if (sdeIds != null) {
+            registration.setSdes(findAllOrThrow(sidbiSdeRepository, sdeIds, "SIDBI SDE"));
+        }
+    }
+
+    private <T> Set<T> findAllOrThrow(
+            JpaRepository<T, Long> repo, List<Long> ids, String entityName) {
+        Set<Long> uniqueIds = new HashSet<>(ids);
+        uniqueIds.remove(null);
+        List<T> found = repo.findAllById(uniqueIds);
+        if (found.size() != uniqueIds.size()) {
+            throw new EntityNotFoundException(
+                    "One or more " + entityName + " records not found for IDs: " + uniqueIds);
+        }
+        return new HashSet<>(found);
     }
 
     private IndustryAssociationRegistration getRegistrationOrThrow(Long id) {

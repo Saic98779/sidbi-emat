@@ -4,6 +4,7 @@ import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -56,8 +57,21 @@ public class UpdateIndustryAssociationRegistrationRequest {
         @JsonDeserialize(using = PiiStringDecryptDeserializer.class)
     private String nodalEmail;
 
-    private String sidbiBranch;
-    private String sidbiBranchName;
+
+    // Null leaves the mapping unchanged; an empty list clears it
+    // Encrypted IDs of the mapped Branches, Regional Offices and SDEs
+    @JsonSerialize(contentUsing = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(contentUsing = PiiIdDecryptDeserializer.class)
+    private List<Long> branchIds;
+
+    @JsonSerialize(contentUsing = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(contentUsing = PiiIdDecryptDeserializer.class)
+    private List<Long> regionalOfficeIds;
+
+    @JsonSerialize(contentUsing = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(contentUsing = PiiIdDecryptDeserializer.class)
+    private List<Long> sdeIds;
+
     private Boolean mappedWithCluster;
     private String clusterName;
     private Boolean mappedWithImportantDistrict;
@@ -91,7 +105,6 @@ public class UpdateIndustryAssociationRegistrationRequest {
     private String envisagedOutput;
     private String envisagedOutcome;
     private String envisagedImpact;
-    private String sde;
     private Boolean isActive;
     private String updatedBy;
 
