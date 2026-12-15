@@ -8,7 +8,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b51fb524-12b5-4cb4-8223-378d9eff42af" name="Changes" comment="Update all entities length to 25% to allow new lines">
+      <change afterPath="$PROJECT_DIR$/.ai/mcp/mcp.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/emat/diaportal/entity/EmpanelledTpeMaster.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/emat/diaportal/entity/LeadInfo.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/emat/diaportal/entity/PartnerMaster.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/service/impl/IndustryAssociationRegistrationServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/service/impl/IndustryAssociationRegistrationServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -27,7 +33,7 @@
     </persistenceIdMap>
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="534" />
+    <option name="cachedIndexableFilesCount" value="541" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">

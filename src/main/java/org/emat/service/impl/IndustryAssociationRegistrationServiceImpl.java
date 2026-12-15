@@ -2,6 +2,7 @@ package org.emat.service.impl;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +15,7 @@ import org.emat.dto.StageResponse;
 import org.emat.dto.UpdateIndustryAssociationRegistrationRequest;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.entity.User;
+import org.emat.enums.Role;
 import org.emat.exception.EntityNotFoundException;
 import org.emat.mapper.IndustryAssociationRegistrationMapper;
 import org.emat.repository.BranchRepository;
@@ -104,11 +106,19 @@ public class IndustryAssociationRegistrationServiceImpl
     @Override
     @Transactional(readOnly = true)
     public List<IndustryAssociationRegistrationResponse> getAllRegistrations() {
-        String username = commonUtil.getCurrentUsername();
-        log.debug("Fetching active Industry Association Registrations created by: {}", username);
-        return repository.findAllByIsActiveTrueAndCreatedByIgnoreCase(username).stream()
-                .map(registrationMapper::toResponse)
-                .toList();
+        Optional<User> currentUser = commonUtil.resolveCurrentUser();
+        String username = currentUser.map(User::getUsername).orElse(commonUtil.getCurrentUsername());
+        if (isGtFieldTeam(currentUser)) {
+            log.debug(
+                    "Fetching active Industry Association Registrations created by GT_FIELD_TEAM user: {}",
+                    username);
+            return repository.findAllByIsActiveTrueAndCreatedByIgnoreCase(username).stream()
+                    .map(registrationMapper::toResponse)
+                    .toList();
+        }
+
+        log.debug("Fetching all active Industry Association Registrations for user: {}", username);
+        return repository.findAllByIsActiveTrue().stream().map(registrationMapper::toResponse).toList();
     }
 
     @Override
@@ -152,6 +162,7 @@ public class IndustryAssociationRegistrationServiceImpl
         log.info(
                 "Processing SIDBE approval for registration with ID: {} by user: {}", id, username);
         IndustryAssociationRegistration registration = getRegistrationOrThrow(id);
+        assertGtFieldTeamAccess(registration);
 
         User approver = getUserByUsernameOrThrow(username);
 
@@ -169,6 +180,7 @@ public class IndustryAssociationRegistrationServiceImpl
     @Override
     @Transactional(readOnly = true)
     public List<StageHistoryResponse> getStageHistoryByRegistrationId(Long registrationId) {
+        assertGtFieldTeamAccess(getRegistrationOrThrow(registrationId));
         return stageService.getStageHistoryByRegistrationId(registrationId);
     }
 
@@ -181,14 +193,22 @@ public class IndustryAssociationRegistrationServiceImpl
     @Override
     @Transactional(readOnly = true)
     public List<IndustryAssociationRegistrationResponse> getRegistrationsByStageId(Long stageId) {
-        String username = commonUtil.getCurrentUsername();
-        log.debug(
-                "Fetching Industry Association Registrations for stage ID: {} created by: {}",
-                stageId,
-                username);
-        return repository
-                .findAllByIsActiveTrueAndCurrentStageIdAndCreatedByIgnoreCase(stageId, username)
-                .stream()
+        Optional<User> currentUser = commonUtil.resolveCurrentUser();
+        String username = currentUser.map(User::getUsername).orElse(commonUtil.getCurrentUsername());
+        if (isGtFieldTeam(currentUser)) {
+            log.debug(
+                    "Fetching Industry Association Registrations for stage ID: {} created by GT_FIELD_TEAM user: {}",
+                    stageId,
+                    username);
+            return repository
+                    .findAllByIsActiveTrueAndCurrentStageIdAndCreatedByIgnoreCase(stageId, username)
+                    .stream()
+                    .map(registrationMapper::toResponse)
+                    .toList();
+        }
+
+        log.debug("Fetching Industry Association Registrations for stage ID: {} for user: {}", stageId, username);
+        return repository.findAllByIsActiveTrueAndCurrentStageId(stageId).stream()
                 .map(registrationMapper::toResponse)
                 .toList();
     }
@@ -197,9 +217,14 @@ public class IndustryAssociationRegistrationServiceImpl
     @Transactional(readOnly = true)
     public List<RegistrationDropdownDto> getRegistrationDropdown(
             Long stageId, String state, String createdBy, String district) {
-        // Users only ever see their own Industry Associations, so the createdBy filter is
-        // always the logged-in user regardless of what the caller passes.
-        createdBy = commonUtil.getCurrentUsername();
+        Optional<User> currentUser = commonUtil.resolveCurrentUser();
+        if (isGtFieldTeam(currentUser)) {
+            // GT_FIELD_TEAM users only ever see their own Industry Associations.
+            createdBy = currentUser.map(User::getUsername).orElse(commonUtil.getCurrentUsername());
+        } else {
+            // Other roles can use the requested filter (or none).
+            createdBy = (createdBy != null && !createdBy.isBlank()) ? createdBy : null;
+        }
         log.debug(
                 "Fetching registration dropdown with filters stageId={}, state={}, createdBy={}, district={}",
                 stageId,
@@ -207,6 +232,21 @@ public class IndustryAssociationRegistrationServiceImpl
                 createdBy,
                 district);
         return repository.findDropdown(stageId, state, createdBy, district);
+    }
+
+    private boolean isGtFieldTeam(Optional<User> currentUser) {
+        return currentUser.map(user -> user.getRole() == Role.GT_FIELD_TEAM).orElse(false);
+    }
+
+    private void assertGtFieldTeamAccess(IndustryAssociationRegistration registration) {
+        Optional<User> currentUser = commonUtil.resolveCurrentUser();
+        if (!isGtFieldTeam(currentUser)) {
+            return;
+        }
+        String username = currentUser.map(User::getUsername).orElse(commonUtil.getCurrentUsername());
+        if (registration.getCreatedBy() == null || !registration.getCreatedBy().equalsIgnoreCase(username)) {
+            throw new EntityNotFoundException(REGISTRATION_NOT_FOUND_MESSAGE + registration.getId());
+        }
     }
 
     /**
