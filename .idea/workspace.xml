@@ -8,15 +8,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b51fb524-12b5-4cb4-8223-378d9eff42af" name="Changes" comment="Update all entities length to 25% to allow new lines">
+      <change afterPath="$PROJECT_DIR$/.ai/mcp/mcp.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/emat/diaportal/entity/EmpanelledTpeMaster.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/emat/diaportal/entity/LeadInfo.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/emat/diaportal/entity/PartnerMaster.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/controller/DisbursementCapexController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/controller/DisbursementCapexController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/controller/DisbursementNoteCapacityBuildingIaController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/controller/DisbursementNoteCapacityBuildingIaController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/repository/DisbursementCapexRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/repository/DisbursementCapexRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/repository/DisbursementNoteCapacityBuildingIaRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/repository/DisbursementNoteCapacityBuildingIaRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/service/DisbursementCapexService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/service/DisbursementCapexService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/service/DisbursementNoteCapacityBuildingIaService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/service/DisbursementNoteCapacityBuildingIaService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/service/impl/DisbursementCapexServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/service/impl/DisbursementCapexServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/service/impl/DisbursementNoteCapacityBuildingIaServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/service/impl/DisbursementNoteCapacityBuildingIaServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/service/impl/IndustryAssociationRegistrationServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/service/impl/IndustryAssociationRegistrationServiceImpl.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -24,13 +21,19 @@
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="ChangesViewManager">
+    <option name="groupingKeys">
+      <option value="module" />
+      <option value="repository" />
+    </option>
+  </component>
   <component name="CopilotPersistence">
     <persistenceIdMap>
       <entry key="_C:/Users/Chait/IdeaProjects/sidbi-emat" value="3K5bc0StvBYmDwNMef3fZOBXGak" />
     </persistenceIdMap>
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="520" />
+    <option name="cachedIndexableFilesCount" value="541" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -140,7 +143,7 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/org/emat/controller/IndustryAssociationAppraisalController.java</url>
-          <line>126</line>
+          <line>139</line>
           <option name="timeStamp" value="5" />
         </line-breakpoint>
       </breakpoints>
