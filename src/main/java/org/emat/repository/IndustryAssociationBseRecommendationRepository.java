@@ -3,6 +3,7 @@ package org.emat.repository;
 import java.util.List;
 import java.util.Optional;
 import org.emat.entity.IndustryAssociationBseRecommendation;
+import org.emat.entity.IndustryAssociationRegistration;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -70,6 +71,23 @@ public interface IndustryAssociationBseRecommendationRepository
 
     List<IndustryAssociationBseRecommendation> findByHoRecommendationIsNullAndIsActiveTrue();
 
-    List<IndustryAssociationBseRecommendation> findByUserIdAndIaSelectedTrueAndIsActiveTrue(
+    List<IndustryAssociationBseRecommendation> findByVendorId(
             Long userId);
+
+    /** Find active industry associations mapped to a BSE by username or email. */
+    @Query(
+            """
+            SELECT DISTINCT r
+            FROM IndustryAssociationBseRecommendation b
+            JOIN b.registration r
+            WHERE b.isActive = true
+              AND r.isActive = true
+              AND (
+                    LOWER(b.emailId) = LOWER(:username)
+                    OR LOWER(b.emailId) = LOWER(:email)
+                  )
+            ORDER BY r.industryAssociationName
+            """)
+    List<IndustryAssociationRegistration> findActiveRegistrationsByBseIdentity(
+            @Param("username") String username, @Param("email") String email);
 }

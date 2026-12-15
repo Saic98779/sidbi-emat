@@ -3,7 +3,7 @@ package org.emat.dto;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -22,24 +22,26 @@ public class UpdateDisbursementNoteCapacityBuildingIaRequest {
     @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
     private Long registrationId;
 
-    private String industryAssociationName;
-    private String gstinOfIa;
-    private String gstinNotApplicableReason;
-    private String gstinOfSidbi;
-    private BigDecimal sanctionedAmount;
-    private BigDecimal disbursedTillDate;
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
+    private Long eventId;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
+    private Long webinarId;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
+    private Long exposureVisitId;
+
     private BigDecimal disbursementSought;
     private String natureOfPayment;
-    private LocalDate invoiceDate;
-    private String invoiceNumber;
-    private BigDecimal valueOfServiceItemsSupplied;
-    private BigDecimal igstAt18Percent;
-    private BigDecimal totalAmount;
+    private List<InvoiceDto> invoices;
     private Boolean tdsApplicable;
     private String tdsNotApplicableReason;
     private BigDecimal amountRecommendedForDisbursement;
     private String accountCodeForPayment;
     private String gtCommentsOnEventOutcomeImpact;
     private String compliancePreDisbursementTerms;
-    private String recommendation;
+    private Boolean recommendation;
 }

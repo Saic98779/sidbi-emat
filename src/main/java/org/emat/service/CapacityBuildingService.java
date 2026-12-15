@@ -7,4 +7,6 @@ import org.emat.dto.CapacityBuildingResponse;
 public interface CapacityBuildingService {
 
     List<CapacityBuildingResponse> getAll(LocalDate fromDate, LocalDate toDate, String source);
+
+    List<String> getAllEventNames();
 }

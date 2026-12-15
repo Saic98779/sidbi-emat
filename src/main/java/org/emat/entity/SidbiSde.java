@@ -1,6 +1,8 @@
 package org.emat.entity;
 
 import jakarta.persistence.*;
+import java.util.HashSet;
+import java.util.Set;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -31,7 +33,14 @@ public class SidbiSde extends BaseEntity {
     @Column(name = "MOBILE_NO", length = 25)
     private String mobileNo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "RO_ID")
-    private RegionalOffice regionalOffice;
+    // An SDE can serve many Regional Offices
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "SDE_RO_MAP",
+            joinColumns = @JoinColumn(name = "SIDBI_SDE_ID", referencedColumnName = "ID"),
+            inverseJoinColumns = @JoinColumn(name = "RO_ID", referencedColumnName = "ID"))
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Set<RegionalOffice> regionalOffices = new HashSet<>();
 }

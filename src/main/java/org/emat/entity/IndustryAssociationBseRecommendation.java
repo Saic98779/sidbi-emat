@@ -157,8 +157,8 @@ public class IndustryAssociationBseRecommendation extends BaseEntity {
 
     /** User Details */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "USER_ID")
-    private User user;
+    @JoinColumn(name = "VENDOR_ID")
+    private Vendor vendor;
 
     @Column(name = "IA_SELECTED")
     private Boolean iaSelected;

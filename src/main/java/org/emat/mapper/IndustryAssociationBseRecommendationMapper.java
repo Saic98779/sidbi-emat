@@ -5,7 +5,7 @@ import org.emat.dto.CreateBseRecommendationRequest;
 import org.emat.dto.UpdateBseRecommendationRequest;
 import org.emat.entity.IndustryAssociationBseRecommendation;
 import org.emat.entity.IndustryAssociationRegistration;
-import org.emat.entity.User;
+import org.emat.entity.Vendor;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -14,11 +14,11 @@ public class IndustryAssociationBseRecommendationMapper {
     public IndustryAssociationBseRecommendation toEntity(
             CreateBseRecommendationRequest request,
             IndustryAssociationRegistration registration,
-            User user,
+            Vendor vendor,
             String createdBy) {
         return IndustryAssociationBseRecommendation.builder()
                 .registration(registration)
-                .user(user)
+                .vendor(vendor)
                 .momFile(request.getMomFile())
                 .latitude(request.getLatitude())
                 .longitude(request.getLongitude())
@@ -68,7 +68,7 @@ public class IndustryAssociationBseRecommendationMapper {
     public void applyUpdateRequest(
             UpdateBseRecommendationRequest request,
             IndustryAssociationBseRecommendation bseRecommendation,
-            User user,
+            Vendor vendor,
             String updatedBy) {
         applyBasicBseDetails(request, bseRecommendation);
         applyFinancialAndDocumentDetails(request, bseRecommendation);
@@ -76,7 +76,9 @@ public class IndustryAssociationBseRecommendationMapper {
         applyApprovalDetails(request, bseRecommendation);
 
         bseRecommendation.setUpdatedBy(updatedBy);
-        bseRecommendation.setUser(user);
+        if (vendor != null) {
+            bseRecommendation.setVendor(vendor);
+        }
         bseRecommendation.setIaSelected(request.getIaSelected());
         if (request.getLatitude() != null) bseRecommendation.setLatitude(request.getLatitude());
         if (request.getLongitude() != null) bseRecommendation.setLongitude(request.getLongitude());
@@ -223,8 +225,11 @@ public class IndustryAssociationBseRecommendationMapper {
                 .updatedBy(entity.getUpdatedBy())
                 .isActive(entity.getIsActive())
                 .iaSelected(entity.getIaSelected())
-                .userId(entity.getUser() != null ? entity.getUser().getId() : null)
-                .userName(entity.getUser() != null ? entity.getUser().getUsername() : null)
+                .vendorId(entity.getVendor() != null ? entity.getVendor().getId() : null)
+                .vendorName(
+                        entity.getVendor() != null ? entity.getVendor().getVendorName() : null)
+                .userId(entity.getVendor() != null ? entity.getVendor().getId() : null)
+                .userName(entity.getVendor() != null ? entity.getVendor().getVendorName() : null)
                 .build();
     }
 }

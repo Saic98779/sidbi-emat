@@ -1,5 +1,6 @@
 package org.emat.service.impl;
 
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.emat.dto.DisbursementCapexRequest;
@@ -40,6 +41,13 @@ public class DisbursementCapexServiceImpl implements DisbursementCapexService {
     public DisbursementCapexResponse getByRegistrationId(Long registrationId) {
         return disbursementCapexMapper.toResponse(
                 disbursementCapexValidator.getByRegistrationIdOrThrow(registrationId));
+    }
+
+    @Override
+    public BigDecimal getDisbursedTillDateByRegistrationId(Long registrationId) {
+        disbursementCapexValidator.getRegistrationOrThrow(registrationId);
+        return disbursementCapexRepository.sumAmountRecommendedForDisbursementByRegistrationId(
+                registrationId);
     }
 
     @Override

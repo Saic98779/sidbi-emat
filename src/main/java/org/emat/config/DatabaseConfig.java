@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 /** Database configuration for Oracle. */
 @Configuration
 @EnableTransactionManagement
-@EnableJpaRepositories(basePackages = "org.emat.repository")
+@EnableJpaRepositories(basePackages = {"org.emat.repository", "org.emat.diaportal.repository"})
 public class DatabaseConfig {
     // Spring Boot auto-configuration and application.properties handle JPA/DataSource.
 }

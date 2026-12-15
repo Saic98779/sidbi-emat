@@ -3,6 +3,8 @@ package org.emat.entity;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -25,35 +27,11 @@ public class DisbursementCapex extends BaseEntity {
     private Long id;
 
     // Industry Association Registration
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "REGISTRATION_ID", nullable = false)
     private IndustryAssociationRegistration registration;
 
-    // GSTIN of Industry Association
-    @Column(name = "GSTIN_IA", length = 19)
-    private String gstinIa;
-
-    // GSTIN not applicable
-    @Column(name = "GSTIN_NOT_APPLICABLE")
-    private Boolean gstinNotApplicable;
-
-    // Reason for GSTIN not applicable
-    @Column(name = "GSTIN_NOT_APPLICABLE_REASON", length = 625)
-    private String gstinNotApplicableReason;
-
-    // GSTIN of SIDBI
-    @Column(name = "GSTIN_SIDBI", length = 19)
-    private String gstinSidbi;
-
-    // Sanctioned Amount
-    @Column(name = "SANCTIONED_AMOUNT", precision = 15, scale = 2)
-    private BigDecimal sanctionedAmount;
-
-    // Disbursed till date
-    @Column(name = "DISBURSED_TILL_DATE", precision = 15, scale = 2)
-    private BigDecimal disbursedTillDate;
-
-    // Disbursement sought
+   // Disbursement sought
     @Column(name = "DISBURSEMENT_SOUGHT", precision = 15, scale = 2)
     private BigDecimal disbursementSought;
 
@@ -61,33 +39,23 @@ public class DisbursementCapex extends BaseEntity {
     @Column(name = "INVOICE_DATE")
     private LocalDate invoiceDate;
 
-    // Invoice Number
-    @Column(name = "INVOICE_NUMBER", length = 125)
-    private String invoiceNumber;
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "DISBURSEMENT_CAPEX_IA_INVOICE",
+            joinColumns = @JoinColumn(name = "NOTE_ID"))
+    private List<Invoice> invoices;
 
-    // Details of Items
-    @Column(name = "DETAILS_OF_ITEMS", length = 1250)
-    private String detailsOfItems;
+    // Nature of Payment
+    @Column(name = "NATURE_OF_PAYMENT", length = 2500)
+    private String natureOfPayment;
 
-    // Value of service/items supplied
-    @Column(name = "VALUE_OF_SERVICE_ITEMS", precision = 15, scale = 2)
-    private BigDecimal valueOfServiceItems;
+    // Compliance of Pre-disbursement Terms and Conditions
+    @Column(name = "PRE_DISBURSEMENT_COMPLIANCE", length = 2500)
+    private String preDisbursementCompliance;
 
-    // IGST @18%
-    @Column(name = "IGST_AMOUNT", precision = 15, scale = 2)
-    private BigDecimal igstAmount;
-
-    // Total Amount
-    @Column(name = "TOTAL_AMOUNT", precision = 15, scale = 2)
-    private BigDecimal totalAmount;
-
-    // Applicability of TDS
-    @Column(name = "TDS_APPLICABLE")
-    private Boolean tdsApplicable;
-
-    // Reason for TDS not applicable
-    @Column(name = "TDS_NOT_APPLICABLE_REASON", length = 625)
-    private String tdsNotApplicableReason;
+    // GT Comments on CAPEX Verification in IA premises
+    @Column(name = "GT_CAPEX_VERIFICATION_COMMENTS", length = 2500)
+    private String gtCapexVerificationComments;
 
     // Amount Recommended for Disbursement
     @Column(name = "AMOUNT_RECOMMENDED_FOR_DISBURSEMENT", precision = 15, scale = 2)
@@ -96,14 +64,6 @@ public class DisbursementCapex extends BaseEntity {
     // Account Code payment to be made
     @Column(name = "ACCOUNT_CODE", length = 125)
     private String accountCode;
-
-    // GT Comments on CAPEX Verification in IA premises
-    @Column(name = "GT_CAPEX_VERIFICATION_COMMENTS", length = 2500)
-    private String gtCapexVerificationComments;
-
-    // Compliance of Pre-disbursement Terms and Conditions
-    @Column(name = "PRE_DISBURSEMENT_COMPLIANCE", length = 2500)
-    private String preDisbursementCompliance;
 
     // Recommendation
     @Column(name = "RECOMMENDATION", length = 2500)

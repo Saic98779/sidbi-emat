@@ -11,10 +11,10 @@ import tools.jackson.databind.annotation.JsonSerialize;
 public class MonthlySalaryDetailsUpdateRequest {
     @JsonSerialize(using = PiiIdEncryptSerializer.class)
     @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
-    private String iaId;
+    private Long iaId;
     @JsonSerialize(using = PiiIdEncryptSerializer.class)
     @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
-    private String bseId;
+    private Long bseId;
     private String salaryMonth;
     private Integer salaryDays;
     private Integer paidDays;

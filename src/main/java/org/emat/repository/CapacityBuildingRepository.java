@@ -73,6 +73,19 @@ public class CapacityBuildingRepository {
             WHERE 1 = 1
             """;
 
+    private static final String EVENT_NAMES_QUERY =
+            """
+            SELECT e.PED_EVENT_NAME
+              FROM PROMO_EVENT_DETAILS e
+             WHERE LENGTH(TRIM(e.PED_EVENT_NAME)) > 0
+            UNION
+            SELECT w.WEBINAR_NAME
+              FROM PROMO_WEBINAR_DTLS w
+             WHERE w.STATUS = 'Y'
+               AND LENGTH(TRIM(w.WEBINAR_NAME)) > 0
+            ORDER BY 1
+            """;
+
     private final NamedParameterJdbcTemplate jdbcTemplate;
 
     public List<CapacityBuildingResponse> findAll(
@@ -93,6 +106,11 @@ public class CapacityBuildingRepository {
         }
         sql.append(" ORDER BY sn");
         return new ArrayList<>(jdbcTemplate.query(sql.toString(), params, this::mapRow));
+    }
+
+    public List<String> findAllEventNames() {
+        return jdbcTemplate.queryForList(
+                EVENT_NAMES_QUERY, new MapSqlParameterSource(), String.class);
     }
 
     private CapacityBuildingResponse mapRow(ResultSet rs, int rowNum) throws SQLException {

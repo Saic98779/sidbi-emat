@@ -4,6 +4,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -53,8 +54,9 @@ public class IndustryAssociationRegistrationResponse {
     @JsonSerialize(using = PiiStringEncryptSerializer.class)
     private String nodalEmail;
 
-    private String sidbiBranch;
-    private String sidbiBranchName;
+    private List<BranchDropdownResponse> branches;
+    private List<RegionalOfficeDropdownResponse> regionalOffices;
+    private List<SidbiSdeDropdownResponse> sdes;
     private Boolean mappedWithCluster;
     private String clusterName;
     private Boolean mappedWithImportantDistrict;
@@ -88,7 +90,6 @@ public class IndustryAssociationRegistrationResponse {
     private String envisagedOutput;
     private String envisagedOutcome;
     private String envisagedImpact;
-    private String sde;
 
     @JsonSerialize(using = PiiIdEncryptSerializer.class)
     private Long sidbeApprovedByUserId;

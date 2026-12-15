@@ -11,6 +11,7 @@ import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.ApiResponse;
+import org.emat.dto.BseIndustryAssociationResponse;
 import org.emat.dto.BseRecommendationResponse;
 import org.emat.dto.CreateBseRecommendationRequest;
 import org.emat.dto.UpdateBseRecommendationRequest;
@@ -187,14 +188,31 @@ public class IndustryAssociationBseRecommendationController {
             description =
                     "Fetches all active BSE recommendations mapped to the specified vendor where"
                             + " the recommendation is marked as selected.")
-    @GetMapping("/user/{userId}/selected")
+    @GetMapping("/vendor/{vendorId}/selected")
     @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('bseRecommendationRead'))")
     public ResponseEntity<ApiResponse<List<BseRecommendationResponse>>> getSelectedBseByVendor(
-            @PathVariable @Positive Long userId) {
+            @PathVariable @Positive Long vendorId) {
 
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "BSE recommendations fetched successfully",
-                        bseRecommendationService.getSelectedBseByVendor(userId)));
+                        bseRecommendationService.getSelectedBseByVendor(vendorId)));
+    }
+
+    @Operation(
+            summary = "Get industry associations for the logged-in BSE",
+            description =
+                    "Fetches active industry associations mapped to the authenticated BSE user"
+                            + " through BSE recommendations.")
+    @GetMapping("/my-industry-associations")
+    @PreAuthorize(
+            "hasAnyRole(@endpointRolePolicyService.resolveRoles('bseIndustryAssociationsRead'))")
+    public ResponseEntity<ApiResponse<List<BseIndustryAssociationResponse>>>
+            getIndustryAssociationsForCurrentBse() {
+        log.info("REST request to get industry associations for the logged-in BSE");
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Industry associations fetched successfully",
+                        bseRecommendationService.getIndustryAssociationsForCurrentBse()));
     }
 }

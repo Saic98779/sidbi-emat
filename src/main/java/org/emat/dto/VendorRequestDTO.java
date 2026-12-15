@@ -42,4 +42,6 @@ public class VendorRequestDTO {
 
     private String branchName;
     private Boolean active;
+    private Boolean gstApplicable;
+    private String gstNotApplicableReason;
 }

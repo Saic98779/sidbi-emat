@@ -1,6 +1,7 @@
 package org.emat.service;
 
 import java.util.List;
+import org.emat.dto.BseIndustryAssociationResponse;
 import org.emat.dto.BseRecommendationResponse;
 import org.emat.dto.CreateBseRecommendationRequest;
 import org.emat.dto.UpdateBseRecommendationRequest;
@@ -29,4 +30,6 @@ public interface IndustryAssociationBseRecommendationService {
     List<BseRecommendationResponse> getByMappedStatus(Boolean iaMapped);
 
     List<BseRecommendationResponse> getSelectedBseByVendor(Long userId);
+
+    List<BseIndustryAssociationResponse> getIndustryAssociationsForCurrentBse();
 }

@@ -17,6 +17,7 @@ import org.emat.dto.ApiResponse;
 import org.emat.dto.ApprovalRequest;
 import org.emat.dto.CreateIndustryAssociationAppraisalRequest;
 import org.emat.dto.IndustryAssociationAppraisalResponse;
+import org.emat.dto.IndustryAssociationGrantProposalResponse;
 import org.emat.dto.IndustryAssociationRegistrationResponse;
 import org.emat.dto.UpdateIndustryAssociationAppraisalRequest;
 import org.emat.service.IndustryAssociationAppraisalService;
@@ -73,6 +74,18 @@ public class IndustryAssociationAppraisalController {
                 ApiResponse.success(
                         "Appraisal fetched successfully",
                         service.getAppraisalByRegistrationId(registrationId)));
+    }
+
+    @GetMapping("/registration/{registrationId}/grant-proposal")
+    @PreAuthorize(
+            "hasAnyRole(@endpointRolePolicyService.resolveRoles('industryAssociationAppraisalRead'))")
+    public ResponseEntity<ApiResponse<IndustryAssociationGrantProposalResponse>>
+            getGrantProposalByRegistrationId(@PathVariable("registrationId") Long registrationId) {
+        log.info("Received request to fetch grant proposal for registration ID: {}", registrationId);
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Grant proposal fetched successfully",
+                        service.getGrantProposalByRegistrationId(registrationId)));
     }
 
     @GetMapping

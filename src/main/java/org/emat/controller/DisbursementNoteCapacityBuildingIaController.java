@@ -1,5 +1,6 @@
 package org.emat.controller;
 
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -58,6 +59,18 @@ public class DisbursementNoteCapacityBuildingIaController {
                 ApiResponse.success(
                         "Disbursement Note fetched successfully",
                         service.getByRegistrationId(registrationId)));
+    }
+
+    @GetMapping("/registration/{registrationId}/disbursed-till-date")
+    @PreAuthorize(
+            "hasAnyRole(@endpointRolePolicyService.resolveRoles('disbursementNoteCapacityBuildingIaRead'))")
+    public ResponseEntity<ApiResponse<BigDecimal>> getDisbursedTillDateByRegistrationId(
+            @PathVariable("registrationId") Long registrationId) {
+        log.info("Received request to fetch disbursed till date for registration ID: {}", registrationId);
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Disbursed till date fetched successfully",
+                        service.getDisbursedTillDateByRegistrationId(registrationId)));
     }
 
     @GetMapping

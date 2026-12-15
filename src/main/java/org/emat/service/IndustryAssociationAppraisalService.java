@@ -4,6 +4,7 @@ import java.util.List;
 import org.emat.dto.ApprovalRequest;
 import org.emat.dto.CreateIndustryAssociationAppraisalRequest;
 import org.emat.dto.IndustryAssociationAppraisalResponse;
+import org.emat.dto.IndustryAssociationGrantProposalResponse;
 import org.emat.dto.UpdateIndustryAssociationAppraisalRequest;
 
 public interface IndustryAssociationAppraisalService {
@@ -14,6 +15,8 @@ public interface IndustryAssociationAppraisalService {
     IndustryAssociationAppraisalResponse getAppraisalById(Long id);
 
     IndustryAssociationAppraisalResponse getAppraisalByRegistrationId(Long registrationId);
+
+    IndustryAssociationGrantProposalResponse getGrantProposalByRegistrationId(Long registrationId);
 
     List<IndustryAssociationAppraisalResponse> getAllAppraisals();
 

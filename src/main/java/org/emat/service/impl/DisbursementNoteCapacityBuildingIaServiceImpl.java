@@ -1,5 +1,6 @@
 package org.emat.service.impl;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +9,7 @@ import org.emat.dto.CreateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.DisbursementNoteCapacityBuildingIaResponse;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaStatusRequest;
+import org.emat.entity.DiaExposureVisit;
 import org.emat.entity.DisbursementNoteCapacityBuildingIa;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.enums.Status;
@@ -37,7 +39,9 @@ public class DisbursementNoteCapacityBuildingIaServiceImpl
                 request.getRegistrationId());
         IndustryAssociationRegistration registration =
                 validator.getRegistrationOrThrow(request.getRegistrationId());
-        DisbursementNoteCapacityBuildingIa note = mapper.toEntity(request, registration);
+        DiaExposureVisit exposureVisit = resolveExposureVisit(request.getExposureVisitId());
+        DisbursementNoteCapacityBuildingIa note =
+                mapper.toEntity(request, registration, exposureVisit);
         return mapper.toResponse(repository.save(note));
     }
 
@@ -59,6 +63,16 @@ public class DisbursementNoteCapacityBuildingIaServiceImpl
 
     @Override
     @Transactional(readOnly = true)
+    public BigDecimal getDisbursedTillDateByRegistrationId(Long registrationId) {
+        log.debug(
+                "Fetching disbursed till date (sum of amountRecommendedForDisbursement) for registration ID: {}",
+                registrationId);
+        validator.getRegistrationOrThrow(registrationId);
+        return repository.sumAmountRecommendedForDisbursementByRegistrationId(registrationId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<DisbursementNoteCapacityBuildingIaResponse> getAll() {
         log.debug("Fetching all active Disbursement Note Capacity Building IA");
         return repository.findAllByIsActiveTrue().stream().map(mapper::toResponse).toList();
@@ -74,9 +88,16 @@ public class DisbursementNoteCapacityBuildingIaServiceImpl
                 && !request.getRegistrationId().equals(note.getRegistration().getId())) {
             note.setRegistration(validator.getRegistrationOrThrow(request.getRegistrationId()));
         }
+        if (request.getExposureVisitId() != null) {
+            note.setDiaExposureVisit(resolveExposureVisit(request.getExposureVisitId()));
+        }
 
         mapper.applyUpdateRequest(note, request);
         return mapper.toResponse(repository.save(note));
+    }
+
+    private DiaExposureVisit resolveExposureVisit(Long exposureVisitId) {
+        return exposureVisitId == null ? null : validator.getExposureVisitOrThrow(exposureVisitId);
     }
 
     @Override

@@ -3,11 +3,11 @@ package org.emat.validator;
 import lombok.RequiredArgsConstructor;
 import org.emat.entity.IndustryAssociationBseRecommendation;
 import org.emat.entity.IndustryAssociationRegistration;
-import org.emat.entity.User;
+import org.emat.entity.Vendor;
 import org.emat.exception.EntityNotFoundException;
 import org.emat.repository.IndustryAssociationBseRecommendationRepository;
 import org.emat.repository.IndustryAssociationRegistrationRepository;
-import org.emat.repository.UserRepository;
+import org.emat.repository.VendorRepository;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -18,11 +18,11 @@ public class IndustryAssociationBseRecommendationValidator {
             "Industry Association Registration not found with ID: ";
     private static final String BSE_RECOMMENDATION_NOT_FOUND_MESSAGE =
             "BSE Recommendation not found with ID: ";
-    private static final String USER_NOT_FOUND_MESSAGE = "User not found with ID: ";
+    private static final String VENDOR_NOT_FOUND_MESSAGE = "Vendor not found with ID: ";
 
     private final IndustryAssociationBseRecommendationRepository bseRecommendationRepository;
     private final IndustryAssociationRegistrationRepository registrationRepository;
-    private final UserRepository userRepository;
+    private final VendorRepository vendorRepository;
 
     public IndustryAssociationRegistration getRegistrationOrThrow(Long registrationId) {
         return registrationRepository
@@ -42,12 +42,12 @@ public class IndustryAssociationBseRecommendationValidator {
                                         BSE_RECOMMENDATION_NOT_FOUND_MESSAGE + id));
     }
 
-    public User getUserOrNull(Long userId) {
-        if (userId == null) {
+    public Vendor getVendorOrNull(Long vendorId) {
+        if (vendorId == null) {
             return null;
         }
-        return userRepository
-                .findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException(USER_NOT_FOUND_MESSAGE + userId));
+        return vendorRepository
+                .findById(vendorId)
+                .orElseThrow(() -> new EntityNotFoundException(VENDOR_NOT_FOUND_MESSAGE + vendorId));
     }
 }

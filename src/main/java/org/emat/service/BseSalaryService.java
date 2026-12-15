@@ -1,5 +1,6 @@
 package org.emat.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import org.emat.dto.BseSalaryRequest;
 import org.emat.dto.BseSalaryResponse;
@@ -12,6 +13,8 @@ public interface BseSalaryService {
     BseSalaryResponse getById(Long id);
 
     List<BseSalaryResponse> getAll();
+
+    BigDecimal getDisbursedTillDateByVendorId(Long vendorId);
 
     BseSalaryResponse update(Long id, BseSalaryUpdateRequest request);
 

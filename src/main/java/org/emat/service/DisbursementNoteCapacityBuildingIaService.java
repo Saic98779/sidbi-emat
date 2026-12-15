@@ -1,5 +1,6 @@
 package org.emat.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import org.emat.dto.CreateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.DisbursementNoteCapacityBuildingIaResponse;
@@ -14,6 +15,8 @@ public interface DisbursementNoteCapacityBuildingIaService {
     DisbursementNoteCapacityBuildingIaResponse getById(Long id);
 
     DisbursementNoteCapacityBuildingIaResponse getByRegistrationId(Long registrationId);
+
+    BigDecimal getDisbursedTillDateByRegistrationId(Long registrationId);
 
     List<DisbursementNoteCapacityBuildingIaResponse> getAll();
 

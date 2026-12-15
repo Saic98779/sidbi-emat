@@ -1,5 +1,6 @@
 package org.emat.service.impl;
 
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.emat.dto.BseSalaryRequest;
@@ -29,6 +30,9 @@ public class BseSalaryServiceImpl implements BseSalaryService {
     public BseSalaryResponse create(BseSalaryRequest request) {
         BseSalary entity = new BseSalary();
         bseSalaryMapper.applyCreateFields(entity, request);
+        if (request.getVendorId() != null) {
+            entity.setVendor(bseSalaryValidator.getVendorOrThrow(request.getVendorId()));
+        }
         entity.setMonthlySalaryDetails(
                 bseSalaryMapper.mapCreateDetails(request.getDetails(), entity));
         return bseSalaryMapper.toResponse(vendorDisbursementRepository.save(entity));
@@ -49,11 +53,24 @@ public class BseSalaryServiceImpl implements BseSalaryService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public BigDecimal getDisbursedTillDateByVendorId(Long vendorId) {
+        bseSalaryValidator.getVendorOrThrow(vendorId);
+        return vendorDisbursementRepository.sumRecommendedDisbursementAmountByVendorId(vendorId);
+    }
+
+    @Override
     @Transactional
     public BseSalaryResponse update(Long id, BseSalaryUpdateRequest request) {
         BseSalary entity = bseSalaryValidator.getByIdOrThrow(id);
         bseSalaryMapper.applyUpdateFields(entity, request);
+        if (request.getVendorId() != null) {
+            entity.setVendor(bseSalaryValidator.getVendorOrThrow(request.getVendorId()));
+        }
         if (request.getDetails() != null) {
+            if (entity.getMonthlySalaryDetails() == null) {
+                entity.setMonthlySalaryDetails(new java.util.ArrayList<>());
+            }
             entity.getMonthlySalaryDetails().clear();
             entity.getMonthlySalaryDetails()
                     .addAll(bseSalaryMapper.mapUpdateDetails(request.getDetails(), entity));
