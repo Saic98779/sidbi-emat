@@ -1,5 +1,6 @@
 package org.emat.dto;
 
+import java.util.List;
 import org.emat.dto.serializer.PiiIdDecryptDeserializer;
 import org.emat.dto.serializer.PiiIdEncryptSerializer;
 import tools.jackson.databind.annotation.JsonDeserialize;
@@ -22,7 +23,8 @@ public class UpdateSidbiSdeRequest {
     @JsonSerialize(using = PiiStringEncryptSerializer.class)
         @JsonDeserialize(using = PiiStringDecryptDeserializer.class)
     private String mobileNo;
-    @JsonSerialize(using = PiiIdEncryptSerializer.class)
-    @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
-    private Long regionalOfficeId;
+    // A branch / SDE can be mapped to many Regional Offices
+    @JsonSerialize(contentUsing = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(contentUsing = PiiIdDecryptDeserializer.class)
+    private List<Long> regionalOfficeIds;
 }

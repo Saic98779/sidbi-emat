@@ -1,7 +1,11 @@
 package org.emat.mapper;
 
+import java.util.Comparator;
+import org.emat.dto.BranchDropdownResponse;
 import org.emat.dto.CreateIndustryAssociationRegistrationRequest;
 import org.emat.dto.IndustryAssociationRegistrationResponse;
+import org.emat.dto.RegionalOfficeDropdownResponse;
+import org.emat.dto.SidbiSdeDropdownResponse;
 import org.emat.dto.UpdateIndustryAssociationRegistrationRequest;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.entity.User;
@@ -41,8 +45,6 @@ public class IndustryAssociationRegistrationMapper {
                 .nodalDesignation(request.getNodalDesignation())
                 .nodalMobile(request.getNodalMobile())
                 .nodalEmail(request.getNodalEmail())
-                .sidbiBranch(request.getSidbiBranch())
-                .sidbiBranchName(request.getSidbiBranchName())
                 .mappedWithCluster(request.getMappedWithCluster())
                 .clusterName(request.getClusterName())
                 .mappedWithImportantDistrict(request.getMappedWithImportantDistrict())
@@ -76,7 +78,6 @@ public class IndustryAssociationRegistrationMapper {
                 .envisagedOutput(request.getEnvisagedOutput())
                 .envisagedOutcome(request.getEnvisagedOutcome())
                 .envisagedImpact(request.getEnvisagedImpact())
-                .sde(request.getSde())
                 .sidbeApprovedByUser(sidbiApprover)
                 .createdBy(request.getCreatedBy())
                 .build();
@@ -124,9 +125,6 @@ public class IndustryAssociationRegistrationMapper {
             registration.setNodalDesignation(request.getNodalDesignation());
         if (request.getNodalMobile() != null) registration.setNodalMobile(request.getNodalMobile());
         if (request.getNodalEmail() != null) registration.setNodalEmail(request.getNodalEmail());
-        if (request.getSidbiBranch() != null) registration.setSidbiBranch(request.getSidbiBranch());
-        if (request.getSidbiBranchName() != null)
-            registration.setSidbiBranchName(request.getSidbiBranchName());
         if (request.getMappedWithCluster() != null)
             registration.setMappedWithCluster(request.getMappedWithCluster());
         if (request.getClusterName() != null) registration.setClusterName(request.getClusterName());
@@ -190,7 +188,6 @@ public class IndustryAssociationRegistrationMapper {
             registration.setEnvisagedOutcome(request.getEnvisagedOutcome());
         if (request.getEnvisagedImpact() != null)
             registration.setEnvisagedImpact(request.getEnvisagedImpact());
-        if (request.getSde() != null) registration.setSde(request.getSde());
         if (request.getIsActive() != null) registration.setIsActive(request.getIsActive());
         if (request.getUpdatedBy() != null) registration.setUpdatedBy(request.getUpdatedBy());
     }
@@ -224,8 +221,26 @@ public class IndustryAssociationRegistrationMapper {
                 .nodalDesignation(registration.getNodalDesignation())
                 .nodalMobile(registration.getNodalMobile())
                 .nodalEmail(registration.getNodalEmail())
-                .sidbiBranch(registration.getSidbiBranch())
-                .sidbiBranchName(registration.getSidbiBranchName())
+                .branches(
+                        registration.getBranches().stream()
+                                .map(b -> new BranchDropdownResponse(b.getId(), b.getBranchName()))
+                                .sorted(Comparator.comparing(BranchDropdownResponse::getBranchName))
+                                .toList())
+                .regionalOffices(
+                        registration.getRegionalOffices().stream()
+                                .map(
+                                        ro ->
+                                                new RegionalOfficeDropdownResponse(
+                                                        ro.getId(), ro.getRoName()))
+                                .sorted(
+                                        Comparator.comparing(
+                                                RegionalOfficeDropdownResponse::getRoName))
+                                .toList())
+                .sdes(
+                        registration.getSdes().stream()
+                                .map(sde -> new SidbiSdeDropdownResponse(sde.getId(), sde.getName()))
+                                .sorted(Comparator.comparing(SidbiSdeDropdownResponse::getName))
+                                .toList())
                 .mappedWithCluster(registration.getMappedWithCluster())
                 .clusterName(registration.getClusterName())
                 .mappedWithImportantDistrict(registration.getMappedWithImportantDistrict())
@@ -259,7 +274,6 @@ public class IndustryAssociationRegistrationMapper {
                 .envisagedOutput(registration.getEnvisagedOutput())
                 .envisagedOutcome(registration.getEnvisagedOutcome())
                 .envisagedImpact(registration.getEnvisagedImpact())
-                .sde(registration.getSde())
                 .sidbeApprovedByUserId(
                         registration.getSidbeApprovedByUser() != null
                                 ? registration.getSidbeApprovedByUser().getId()

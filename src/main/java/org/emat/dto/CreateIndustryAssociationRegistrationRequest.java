@@ -4,6 +4,7 @@ import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -66,9 +67,18 @@ public class CreateIndustryAssociationRegistrationRequest {
         @JsonDeserialize(using = PiiStringDecryptDeserializer.class)
     private String nodalEmail;
 
-    // SIDBI Details
-    private String sidbiBranch;
-    private String sidbiBranchName;
+    // SIDBI Details - encrypted IDs of the mapped Branches, Regional Offices and SDEs
+    @JsonSerialize(contentUsing = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(contentUsing = PiiIdDecryptDeserializer.class)
+    private List<Long> branchIds;
+
+    @JsonSerialize(contentUsing = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(contentUsing = PiiIdDecryptDeserializer.class)
+    private List<Long> regionalOfficeIds;
+
+    @JsonSerialize(contentUsing = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(contentUsing = PiiIdDecryptDeserializer.class)
+    private List<Long> sdeIds;
 
     // Cluster Details
     private Boolean mappedWithCluster;
@@ -119,8 +129,6 @@ public class CreateIndustryAssociationRegistrationRequest {
     private String envisagedOutcome;
     private String envisagedImpact;
 
-    // Assigned SDE
-    private String sde;
 
     // SIDBI Approval Fields
     private Boolean isSidbeApproved;

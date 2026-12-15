@@ -13,12 +13,12 @@ public interface SidbiSdeRepository extends JpaRepository<SidbiSde, Long> {
 
     @Query(
             """
-            SELECT new org.emat.dto.SidbiSdeDropdownResponse(
+            SELECT DISTINCT new org.emat.dto.SidbiSdeDropdownResponse(
                 s.id,
                 s.name
             )
             FROM Branch b
-            JOIN b.regionalOffice ro
+            JOIN b.regionalOffices ro
             JOIN ro.sdeList s
             WHERE b.id = :branchId
             ORDER BY s.name

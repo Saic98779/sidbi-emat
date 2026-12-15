@@ -44,9 +44,13 @@ public class RegionalOffice extends BaseEntity {
     @Column(name = "CONTACT_NO", length = 25)
     private String contactNo;
 
-    @OneToMany(mappedBy = "regionalOffice")
+    @ManyToMany(mappedBy = "regionalOffices")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Branch> branches;
 
-    @OneToMany(mappedBy = "regionalOffice")
+    @ManyToMany(mappedBy = "regionalOffices")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<SidbiSde> sdeList;
 }

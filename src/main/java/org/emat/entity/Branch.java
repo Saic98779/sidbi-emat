@@ -1,6 +1,8 @@
 package org.emat.entity;
 
 import jakarta.persistence.*;
+import java.util.HashSet;
+import java.util.Set;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -22,9 +24,16 @@ public class Branch extends BaseEntity {
     @Column(name = "BO_ID", nullable = false, unique = true, length = 63)
     private String boId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "RO_ID", nullable = false)
-    private RegionalOffice regionalOffice;
+    // A branch can report to many Regional Offices
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "BRANCH_RO_MAP",
+            joinColumns = @JoinColumn(name = "BRANCH_ID", referencedColumnName = "ID"),
+            inverseJoinColumns = @JoinColumn(name = "RO_ID", referencedColumnName = "ID"))
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Set<RegionalOffice> regionalOffices = new HashSet<>();
 
     @Column(name = "BRANCH_NAME", nullable = false, length = 250)
     private String branchName;
@@ -52,8 +61,6 @@ public class Branch extends BaseEntity {
                 + ", boId='"
                 + boId
                 + '\''
-                + ", regionalOffice="
-                + regionalOffice
                 + ", branchName='"
                 + branchName
                 + '\''

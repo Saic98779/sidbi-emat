@@ -37,6 +37,19 @@ public interface IndustryAssociationRegistrationRepository
     List<IndustryAssociationRegistration> findAllByIsActiveTrueAndCurrentStageId(long stageId);
 
     /**
+     * Find all active registrations created by the given user.
+     *
+     * @param createdBy username of the creator
+     * @return List of active IndustryAssociationRegistration records created by the user
+     */
+    List<IndustryAssociationRegistration> findAllByIsActiveTrueAndCreatedByIgnoreCase(
+            String createdBy);
+
+    List<IndustryAssociationRegistration>
+            findAllByIsActiveTrueAndCurrentStageIdAndCreatedByIgnoreCase(
+                    long stageId, String createdBy);
+
+    /**
      * Find active registrations for the dropdown, optionally filtered by current stage, state,
      * created-by user and district. All criteria are optional and combined with AND.
      *
