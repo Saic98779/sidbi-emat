@@ -15,6 +15,13 @@ public class BseSalaryRequest {
     @JsonDeserialize(using = PiiIdDecryptDeserializer.class)
     private Long vendorId;
 
+    private String salaryMonth;
+    private String salaryYear;
+
+    @JsonSerialize(contentUsing = PiiIdEncryptSerializer.class)
+    @JsonDeserialize(contentUsing = PiiIdDecryptDeserializer.class)
+    private List<Long> selectedBseIds;
+
     private BigDecimal disbursementSoughtIn;
     private String natureOfPayment;
     private List<InvoiceDto> invoices;

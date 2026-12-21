@@ -71,6 +71,17 @@ public class StageServiceImpl implements StageService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Stage getStageOrThrow(Long stageId) {
+        if (stageId == null) {
+            throw new IllegalArgumentException("stageId is required");
+        }
+        return stageRepository
+                .findById(stageId)
+                .orElseThrow(() -> new EntityNotFoundException(STAGE_NOT_FOUND_MESSAGE + stageId));
+    }
+
+    @Override
     @Async
     @Transactional
     public void updateStage(Long registrationId, Long stageId, String comment, String createdBy) {

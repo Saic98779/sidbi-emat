@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import org.emat.dto.DisbursementCapexRequest;
 import org.emat.dto.DisbursementCapexResponse;
+import org.emat.dto.StageUpdateRequest;
 
 public interface DisbursementCapexService {
 
@@ -18,6 +19,8 @@ public interface DisbursementCapexService {
     List<DisbursementCapexResponse> getAll();
 
     DisbursementCapexResponse update(Long id, DisbursementCapexRequest request);
+
+    DisbursementCapexResponse updateStage(Long id, StageUpdateRequest request);
 
     void delete(Long id);
 }

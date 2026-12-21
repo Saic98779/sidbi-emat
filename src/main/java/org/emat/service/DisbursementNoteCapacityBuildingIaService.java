@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import org.emat.dto.CreateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.DisbursementNoteCapacityBuildingIaResponse;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaStatusRequest;
 
@@ -26,5 +27,7 @@ public interface DisbursementNoteCapacityBuildingIaService {
     DisbursementNoteCapacityBuildingIaResponse updateStatus(
             Long id, UpdateDisbursementNoteCapacityBuildingIaStatusRequest request);
 
+    DisbursementNoteCapacityBuildingIaResponse updateStage(Long id, StageUpdateRequest request);
+
     void delete(Long id);
-}
+}

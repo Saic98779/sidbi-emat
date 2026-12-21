@@ -96,6 +96,9 @@ public class DiaExposureVisitMapper {
                 .createdBy(visit.getCreatedBy())
                 .updatedBy(visit.getUpdatedBy())
                 .isActive(visit.getIsActive())
+                .currentStageId(StageLabels.idOf(visit.getCurrentStage()))
+                .currentStage(StageLabels.labelOf(visit.getCurrentStage()))
+                .stageRemark(visit.getStageRemark())
                 .build();
     }
 }

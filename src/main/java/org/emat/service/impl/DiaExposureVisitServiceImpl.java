@@ -6,11 +6,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.CreateDiaExposureVisitRequest;
 import org.emat.dto.DiaExposureVisitDropdownResponse;
 import org.emat.dto.DiaExposureVisitResponse;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.dto.UpdateDiaExposureVisitRequest;
 import org.emat.entity.DiaExposureVisit;
 import org.emat.mapper.DiaExposureVisitMapper;
 import org.emat.repository.DiaExposureVisitRepository;
 import org.emat.service.DiaExposureVisitService;
+import org.emat.service.StageService;
 import org.emat.validator.DiaExposureVisitValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +26,7 @@ public class DiaExposureVisitServiceImpl implements DiaExposureVisitService {
     private final DiaExposureVisitRepository repository;
     private final DiaExposureVisitMapper mapper;
     private final DiaExposureVisitValidator validator;
+    private final StageService stageService;
 
     @Override
     public DiaExposureVisitResponse create(CreateDiaExposureVisitRequest request) {
@@ -68,5 +71,13 @@ public class DiaExposureVisitServiceImpl implements DiaExposureVisitService {
     public void delete(Long id) {
         log.info("Deleting DIA Exposure Visit with ID: {}", id);
         repository.delete(validator.getByIdOrThrow(id));
+    }
+
+    @Override
+    public DiaExposureVisitResponse updateStage(Long id, StageUpdateRequest request) {
+        DiaExposureVisit entity = validator.getByIdOrThrow(id);
+        entity.setCurrentStage(stageService.getStageOrThrow(request.getStageId()));
+        entity.setStageRemark(request.getStageRemark());
+        return mapper.toResponse(repository.save(entity));
     }
 }

@@ -1,11 +1,13 @@
 package org.emat.controller;
 
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.ApiResponse;
 import org.emat.dto.CreateDiaEnhancementRequest;
 import org.emat.dto.DiaEnhancementResponse;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.dto.UpdateDiaEnhancementRequest;
 import org.emat.service.DiaEnhancementService;
 import org.springframework.http.HttpStatus;
@@ -65,5 +67,15 @@ public class DiaEnhancementController {
         log.info("Received request to delete DIA Enhancement with ID: {}", id);
         service.delete(id);
         return ResponseEntity.ok(ApiResponse.success("DIA Enhancement deleted successfully", null));
+    }
+
+    @PatchMapping("/{id}/stage")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<DiaEnhancementResponse>> updateStage(
+            @PathVariable("id") Long id, @Valid @RequestBody StageUpdateRequest request) {
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "DIA Enhancement stage updated successfully",
+                        service.updateStage(id, request)));
     }
 }

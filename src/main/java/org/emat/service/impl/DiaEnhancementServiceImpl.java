@@ -5,11 +5,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.CreateDiaEnhancementRequest;
 import org.emat.dto.DiaEnhancementResponse;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.dto.UpdateDiaEnhancementRequest;
 import org.emat.entity.DiaEnhancement;
 import org.emat.mapper.DiaEnhancementMapper;
 import org.emat.repository.DiaEnhancementRepository;
 import org.emat.service.DiaEnhancementService;
+import org.emat.service.StageService;
 import org.emat.validator.DiaEnhancementValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +25,7 @@ public class DiaEnhancementServiceImpl implements DiaEnhancementService {
     private final DiaEnhancementRepository repository;
     private final DiaEnhancementMapper mapper;
     private final DiaEnhancementValidator validator;
+    private final StageService stageService;
 
     @Override
     public DiaEnhancementResponse create(CreateDiaEnhancementRequest request) {
@@ -58,5 +61,13 @@ public class DiaEnhancementServiceImpl implements DiaEnhancementService {
     public void delete(Long id) {
         log.info("Deleting DIA Enhancement with ID: {}", id);
         repository.delete(validator.getByIdOrThrow(id));
+    }
+
+    @Override
+    public DiaEnhancementResponse updateStage(Long id, StageUpdateRequest request) {
+        DiaEnhancement entity = validator.getByIdOrThrow(id);
+        entity.setCurrentStage(stageService.getStageOrThrow(request.getStageId()));
+        entity.setStageRemark(request.getStageRemark());
+        return mapper.toResponse(repository.save(entity));
     }
 }

@@ -104,6 +104,9 @@ public class DisbursementNoteCapacityBuildingIaMapper {
                 .createdBy(note.getCreatedBy())
                 .updatedBy(note.getUpdatedBy())
                 .isActive(note.getIsActive())
+                .currentStageId(StageLabels.idOf(note.getCurrentStage()))
+                .currentStage(StageLabels.labelOf(note.getCurrentStage()))
+                .stageRemark(note.getStageRemark())
                 .build();
     }
 
@@ -142,4 +145,4 @@ public class DisbursementNoteCapacityBuildingIaMapper {
                                         .build())
                 .toList();
     }
-}
+}

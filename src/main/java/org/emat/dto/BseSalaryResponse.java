@@ -19,6 +19,12 @@ public class BseSalaryResponse {
 
     private String manpowerAgencyName;
 
+    private String salaryMonth;
+    private String salaryYear;
+
+    @JsonSerialize(contentUsing = PiiIdEncryptSerializer.class)
+    private List<Long> selectedBseIds;
+
     private BigDecimal disbursementSoughtIn;
     private String natureOfPayment;
     private List<InvoiceDto> invoices;
@@ -32,6 +38,12 @@ public class BseSalaryResponse {
     private String createdBy;
     private String verifiedBy;
     private String approvedBy;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    private Long currentStageId;
+
+    private String currentStage;
+    private String stageRemark;
 
     private List<MonthlySalaryDetailsResponse> monthlySalaryDetails;
 }

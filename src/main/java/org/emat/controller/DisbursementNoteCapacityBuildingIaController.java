@@ -1,5 +1,6 @@
 package org.emat.controller;
 
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -7,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.ApiResponse;
 import org.emat.dto.CreateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.DisbursementNoteCapacityBuildingIaResponse;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaStatusRequest;
 import org.emat.service.DisbursementNoteCapacityBuildingIaService;
@@ -115,5 +117,15 @@ public class DisbursementNoteCapacityBuildingIaController {
         service.delete(id);
         return ResponseEntity.ok(
                 ApiResponse.success("Disbursement Note deleted successfully", null));
+    }
+
+    @PatchMapping("/{id}/stage")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<DisbursementNoteCapacityBuildingIaResponse>> updateStage(
+            @PathVariable("id") Long id, @Valid @RequestBody StageUpdateRequest request) {
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Disbursement Note stage updated successfully",
+                        service.updateStage(id, request)));
     }
 }

@@ -1,5 +1,6 @@
 package org.emat.controller;
 
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -7,6 +8,7 @@ import org.emat.dto.ApiResponse;
 import org.emat.dto.CreateDiaExposureVisitRequest;
 import org.emat.dto.DiaExposureVisitDropdownResponse;
 import org.emat.dto.DiaExposureVisitResponse;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.dto.UpdateDiaExposureVisitRequest;
 import org.emat.service.DiaExposureVisitService;
 import org.springframework.http.HttpStatus;
@@ -82,5 +84,15 @@ public class DiaExposureVisitController {
         service.delete(id);
         return ResponseEntity.ok(
                 ApiResponse.success("DIA Exposure Visit deleted successfully", null));
+    }
+
+    @PatchMapping("/{id}/stage")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<DiaExposureVisitResponse>> updateStage(
+            @PathVariable("id") Long id, @Valid @RequestBody StageUpdateRequest request) {
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "DIA Exposure Visit stage updated successfully",
+                        service.updateStage(id, request)));
     }
 }

@@ -88,4 +88,11 @@ public class DiaExposureVisit extends BaseEntity {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Set<DiaExposureVisitParticipant> participants = new HashSet<>();
-}
+
+    @ManyToOne
+    @JoinColumn(name = "current_stage_id")
+    private Stage currentStage;
+
+    @Column(name = "STAGE_REMARK")
+    private String stageRemark;
+}

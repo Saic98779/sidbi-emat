@@ -1,14 +1,17 @@
 package org.emat.controller;
 
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.emat.dto.ApiResponse;
 import org.emat.dto.DisbursementCapexRequest;
 import org.emat.dto.DisbursementCapexResponse;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.service.DisbursementCapexService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -77,5 +80,15 @@ public class DisbursementCapexController {
         disbursementCapexService.delete(id);
         return ResponseEntity.ok(
                 ApiResponse.success("Disbursement capex deleted successfully", null));
+    }
+
+    @PatchMapping("/{id}/stage")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<DisbursementCapexResponse>> updateStage(
+            @PathVariable("id") Long id, @Valid @RequestBody StageUpdateRequest request) {
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Disbursement capex stage updated successfully",
+                        disbursementCapexService.updateStage(id, request)));
     }
 }

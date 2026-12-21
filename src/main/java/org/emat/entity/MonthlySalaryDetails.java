@@ -35,11 +35,18 @@ public class MonthlySalaryDetails extends BaseEntity {
     @Column(name = "SALARY_MONTH")
     private String salaryMonth;
 
-    @Column(name = "SALARY_DAYS")
-    private Integer salaryDays;
+    @Column(name = "SALARY_YEAR")
+    private Integer salaryYear;
 
-    @Column(name = "PAID_DAYS")
-    private Integer paidDays;
+    @Column(name = "WORKING_DAYS")
+    private Integer workingDays;
+
+    //Provident Fund
+    @Column(name = "PF")
+    private BigDecimal pf;
+
+    @Column(name = "DEDUCTION_AMOUNT")
+    private BigDecimal deductionAmount;
 
     @Column(name = "ADDITIONAL_AMOUNT")
     private BigDecimal additionalAmount;
@@ -50,12 +57,11 @@ public class MonthlySalaryDetails extends BaseEntity {
     @Column(name = "PAYMENT_TO_BSE")
     private BigDecimal paymentToBse;
 
-    @Column(name = "GT_ATTENDANCE_COMMENTS", length = 1250)
-    private String gtAttendanceComments;
-
-    @Column(name = "GT_ADDITIONAL_COMMENTS", length = 1250)
-    private String gtAdditionalComments;
-
+    //net salary
     @Column(name = "MONTHLY_SALARY")
     private BigDecimal monthlySalary;
+
+    @Column(name = "STAGE_REMARK")
+    private String stageRemark;
+
 }

@@ -6,12 +6,14 @@ import lombok.RequiredArgsConstructor;
 import org.emat.dto.BseSalaryRequest;
 import org.emat.dto.BseSalaryResponse;
 import org.emat.dto.BseSalaryUpdateRequest;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.entity.BseSalary;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.mapper.BseSalaryMapper;
 import org.emat.repository.BseSalaryRepository;
 import org.emat.repository.IndustryAssociationRegistrationRepository;
 import org.emat.service.BseSalaryService;
+import org.emat.service.StageService;
 import org.emat.validator.BseSalaryValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +26,7 @@ public class BseSalaryServiceImpl implements BseSalaryService {
     private final IndustryAssociationRegistrationRepository registrationRepository;
     private final BseSalaryMapper bseSalaryMapper;
     private final BseSalaryValidator bseSalaryValidator;
+    private final StageService stageService;
 
     @Override
     @Transactional
@@ -34,7 +37,8 @@ public class BseSalaryServiceImpl implements BseSalaryService {
             entity.setVendor(bseSalaryValidator.getVendorOrThrow(request.getVendorId()));
         }
         entity.setMonthlySalaryDetails(
-                bseSalaryMapper.mapCreateDetails(request.getDetails(), entity));
+                bseSalaryMapper.mapCreateDetails(
+                        request.getDetails(), entity, bseSalaryValidator::getBseOrThrow));
         return bseSalaryMapper.toResponse(vendorDisbursementRepository.save(entity));
     }
 
@@ -73,8 +77,21 @@ public class BseSalaryServiceImpl implements BseSalaryService {
             }
             entity.getMonthlySalaryDetails().clear();
             entity.getMonthlySalaryDetails()
-                    .addAll(bseSalaryMapper.mapUpdateDetails(request.getDetails(), entity));
+                    .addAll(
+                            bseSalaryMapper.mapUpdateDetails(
+                                    request.getDetails(),
+                                    entity,
+                                    bseSalaryValidator::getBseOrThrow));
         }
+        return bseSalaryMapper.toResponse(vendorDisbursementRepository.save(entity));
+    }
+
+    @Override
+    @Transactional
+    public BseSalaryResponse updateStage(Long id, StageUpdateRequest request) {
+        BseSalary entity = bseSalaryValidator.getByIdOrThrow(id);
+        entity.setCurrentStage(stageService.getStageOrThrow(request.getStageId()));
+        entity.setStageRemark(request.getStageRemark());
         return bseSalaryMapper.toResponse(vendorDisbursementRepository.save(entity));
     }
 

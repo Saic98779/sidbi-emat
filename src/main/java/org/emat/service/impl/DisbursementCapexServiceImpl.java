@@ -5,11 +5,13 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.emat.dto.DisbursementCapexRequest;
 import org.emat.dto.DisbursementCapexResponse;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.entity.DisbursementCapex;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.mapper.DisbursementCapexMapper;
 import org.emat.repository.DisbursementCapexRepository;
 import org.emat.service.DisbursementCapexService;
+import org.emat.service.StageService;
 import org.emat.validator.DisbursementCapexValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,7 @@ public class DisbursementCapexServiceImpl implements DisbursementCapexService {
     private final DisbursementCapexRepository disbursementCapexRepository;
     private final DisbursementCapexMapper disbursementCapexMapper;
     private final DisbursementCapexValidator disbursementCapexValidator;
+    private final StageService stageService;
 
     @Override
     public DisbursementCapexResponse create(DisbursementCapexRequest request) {
@@ -75,5 +78,13 @@ public class DisbursementCapexServiceImpl implements DisbursementCapexService {
     @Override
     public void delete(Long id) {
         disbursementCapexRepository.delete(disbursementCapexValidator.getByIdOrThrow(id));
+    }
+
+    @Override
+    public DisbursementCapexResponse updateStage(Long id, StageUpdateRequest request) {
+        DisbursementCapex entity = disbursementCapexValidator.getByIdOrThrow(id);
+        entity.setCurrentStage(stageService.getStageOrThrow(request.getStageId()));
+        entity.setStageRemark(request.getStageRemark());
+        return disbursementCapexMapper.toResponse(disbursementCapexRepository.save(entity));
     }
 }

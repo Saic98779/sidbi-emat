@@ -68,4 +68,11 @@ public class DisbursementCapex extends BaseEntity {
     // Recommendation
     @Column(name = "RECOMMENDATION", length = 2500)
     private Boolean recommendation;
+
+    @ManyToOne
+    @JoinColumn(name = "current_stage_id")
+    private Stage currentStage;
+
+    @Column(name = "STAGE_REMARK")
+    private String stageRemark;
 }
