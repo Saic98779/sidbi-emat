@@ -55,4 +55,11 @@ public class DiaEnhancement extends BaseEntity {
 
     @Column(name = "ENHANCEMENT_SUPPORT_FILE_PATH", length = 1000)
     private String enhancementSupportFilePath;
-}
+
+    @ManyToOne
+    @JoinColumn(name = "current_stage_id")
+    private Stage currentStage;
+
+    @Column(name = "STAGE_REMARK")
+    private String stageRemark;
+}

@@ -96,4 +96,6 @@ public class BseRecommendationResponse {
     private BigDecimal longitude;
     private BigDecimal latitude;
     private String momFile;
+    private LocalDate contractStartDate;
+    private LocalDate contractEndDate;
 }

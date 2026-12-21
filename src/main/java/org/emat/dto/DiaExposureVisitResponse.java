@@ -48,4 +48,10 @@ public class DiaExposureVisitResponse {
     private String createdBy;
     private String updatedBy;
     private Boolean isActive;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    private Long currentStageId;
+
+    private String currentStage;
+    private String stageRemark;
 }

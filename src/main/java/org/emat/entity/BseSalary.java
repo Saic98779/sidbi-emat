@@ -22,6 +22,25 @@ public class BseSalary extends BaseEntity {
     @Column(name = "ID")
     private Long id;
 
+    //manpower agency
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "VENDOR_ID")
+    private Vendor vendor;
+
+    @Column(name = "SALARY_MONTH")
+    private String salaryMonth;
+
+    @Column(name = "SALARY_YEAR")
+    private String salaryYear;
+
+    @ElementCollection
+    @CollectionTable(name = "BSE_SALARY_SELECTED_BSE", joinColumns = @JoinColumn(name = "BSE_SALARY_ID"))
+    @Column(name = "BSE_ID")
+    private List<Long> selectedBseIds = new ArrayList<>();
+
+    @OneToMany(mappedBy = "bseSalary", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MonthlySalaryDetails> monthlySalaryDetails = new ArrayList<>();
+
     @Column(name = "DISBURSEMENT_SOUGHT_IN")
     private BigDecimal disbursementSoughtIn;
 
@@ -37,11 +56,11 @@ public class BseSalary extends BaseEntity {
     @Column(name = "COMPLIANCE_TERMS", length = 2500)
     private String complianceTerms;
 
-    @Column(name = "RECOMMENDED_DISBURSEMENT_AMOUNT")
-    private BigDecimal recommendedDisbursementAmount;
-
     @Column(name = "ACCOUNT_CODE")
     private String accountCode;
+    //---------------------------------------------------------------------------
+    @Column(name = "RECOMMENDED_DISBURSEMENT_AMOUNT")
+    private BigDecimal recommendedDisbursementAmount;
 
     @Column(name = "RECOMMENDATION", length = 2500)
     private Boolean recommendation;
@@ -59,11 +78,10 @@ public class BseSalary extends BaseEntity {
     @Column(name = "APPROVED_BY")
     private String approvedBy;
 
-    @OneToMany(mappedBy = "bseSalary", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MonthlySalaryDetails> monthlySalaryDetails = new ArrayList<>();
+    @ManyToOne
+    @JoinColumn(name = "current_stage_id")
+    private Stage currentStage;
 
-    //manpower agency
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "VENDOR_ID")
-    private Vendor vendor;
+    @Column(name = "STAGE_REMARK")
+    private String stageRemark;
 }

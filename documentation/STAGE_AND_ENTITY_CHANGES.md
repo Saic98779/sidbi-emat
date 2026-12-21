@@ -1,0 +1,43 @@
+# Stage Update & Entity Changes
+
+## Common (Stage)
+- Added `StageUpdateRequest` DTO with encrypted `stageId` and `stageRemark`.
+- Added `StageLabels` helper to format stage as `STAGE.SUB_STAGE` in responses.
+- Added `getStageOrThrow(stageId)` to `StageService`.
+- All stage update APIs are open to any authenticated user (`isAuthenticated()`).
+
+## BSE Salary
+- Fixed `BseSalaryMapper` compile errors caused by removed `MonthlySalaryDetails` fields.
+- Added `salaryMonth`, `salaryYear`, `selectedBseIds` to request/update/response DTOs.
+- Added `currentStageId`, `currentStage`, `stageRemark` to response.
+- Monthly salary details now use `salaryYear`, `workingDays`, `pf`, `deductionAmount`, `monthlySalary`, `stageRemark`.
+- Removed `salaryDays`, `paidDays`, `gtAttendanceComments`, `gtAdditionalComments` from monthly salary DTOs (`paidDays` → `workingDays`).
+- Monthly salary detail now saves the BSE link from `bseId`.
+- Monthly salary detail response now returns `bseId`, `bseName`, `manpowerAgencyName`.
+- Added `getBseOrThrow()` to `BseSalaryValidator`.
+- Added API `PATCH /bse-salary/{id}/stage`.
+
+## DIA Enhancement
+- Added `currentStageId`, `currentStage`, `stageRemark` to response.
+- Added API `PATCH /dia-enhancement/{id}/stage`.
+
+## DIA Exposure Visit
+- Added `currentStageId`, `currentStage`, `stageRemark` to response.
+- Added API `PATCH /dia-exposure-visit/{id}/stage`.
+
+## Disbursement Capex
+- Added `currentStageId`, `currentStage`, `stageRemark` to response.
+- Added API `PATCH /disbursement-capex/{id}/stage`.
+
+## Disbursement Note Capacity Building IA
+- Added `currentStageId`, `currentStage`, `stageRemark` to response.
+- Added API `PATCH /disbursement-note-capacity-building-ia/{id}/stage`.
+
+## BSE Recommendation
+- Fixed column names `CONTRECT_START_DATE` / `CONTRECT_END_DATE` → `CONTRACT_START_DATE` / `CONTRACT_END_DATE`.
+- Added `contractStartDate`, `contractEndDate` to create/update requests, mapper and response.
+- Response now returns `momFile`.
+
+## Stage Update API (all modules)
+- Request body: `{ "stageId": "ENC:...", "stageRemark": "..." }`
+- Sets `currentStage` and `stageRemark` on the record and returns the updated response.

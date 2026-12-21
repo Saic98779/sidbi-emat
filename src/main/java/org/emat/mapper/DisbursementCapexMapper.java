@@ -67,6 +67,9 @@ public class DisbursementCapexMapper {
                 .amountRecommendedForDisbursement(expenditure.getAmountRecommendedForDisbursement())
                 .accountCode(expenditure.getAccountCode())
                 .recommendation(expenditure.getRecommendation())
+                .currentStageId(StageLabels.idOf(expenditure.getCurrentStage()))
+                .currentStage(StageLabels.labelOf(expenditure.getCurrentStage()))
+                .stageRemark(expenditure.getStageRemark())
                 .build();
     }
 

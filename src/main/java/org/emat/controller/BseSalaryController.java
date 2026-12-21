@@ -1,5 +1,6 @@
 package org.emat.controller;
 
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +9,7 @@ import org.emat.dto.ApiResponse;
 import org.emat.dto.BseSalaryRequest;
 import org.emat.dto.BseSalaryResponse;
 import org.emat.dto.BseSalaryUpdateRequest;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.service.BseSalaryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -76,6 +78,17 @@ public class BseSalaryController {
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "BSE salary updated successfully", bseSalaryService.update(id, request)));
+    }
+
+    @PatchMapping("/{id}/stage")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<BseSalaryResponse>> updateStage(
+            @PathVariable Long id, @Valid @RequestBody StageUpdateRequest request) {
+        log.info("Received request to update stage of BSE salary with ID: {}", id);
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "BSE salary stage updated successfully",
+                        bseSalaryService.updateStage(id, request)));
     }
 
     @DeleteMapping("/{id}")

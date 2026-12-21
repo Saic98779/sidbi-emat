@@ -139,4 +139,7 @@ public class UpdateBseRecommendationRequest {
     private BigDecimal latitude;
     @Size(max = 625)
     private String momFile;
+
+    private LocalDate contractStartDate;
+    private LocalDate contractEndDate;
 }

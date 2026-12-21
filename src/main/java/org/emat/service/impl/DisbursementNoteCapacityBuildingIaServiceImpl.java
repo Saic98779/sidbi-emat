@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.CreateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.DisbursementNoteCapacityBuildingIaResponse;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaRequest;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaStatusRequest;
 import org.emat.entity.DiaExposureVisit;
@@ -16,6 +17,7 @@ import org.emat.enums.Status;
 import org.emat.mapper.DisbursementNoteCapacityBuildingIaMapper;
 import org.emat.repository.DisbursementNoteCapacityBuildingIaRepository;
 import org.emat.service.DisbursementNoteCapacityBuildingIaService;
+import org.emat.service.StageService;
 import org.emat.validator.DisbursementNoteCapacityBuildingIaValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +32,7 @@ public class DisbursementNoteCapacityBuildingIaServiceImpl
     private final DisbursementNoteCapacityBuildingIaRepository repository;
     private final DisbursementNoteCapacityBuildingIaMapper mapper;
     private final DisbursementNoteCapacityBuildingIaValidator validator;
+    private final StageService stageService;
 
     @Override
     public DisbursementNoteCapacityBuildingIaResponse create(
@@ -122,5 +125,13 @@ public class DisbursementNoteCapacityBuildingIaServiceImpl
             note.setApprovedDate(null);
         }
         return mapper.toResponse(repository.save(note));
+    }
+
+    @Override
+    public DisbursementNoteCapacityBuildingIaResponse updateStage(Long id, StageUpdateRequest request) {
+        DisbursementNoteCapacityBuildingIa entity = validator.getByIdOrThrow(id);
+        entity.setCurrentStage(stageService.getStageOrThrow(request.getStageId()));
+        entity.setStageRemark(request.getStageRemark());
+        return mapper.toResponse(repository.save(entity));
     }
 }

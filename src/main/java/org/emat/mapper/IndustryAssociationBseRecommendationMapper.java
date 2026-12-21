@@ -20,6 +20,8 @@ public class IndustryAssociationBseRecommendationMapper {
                 .registration(registration)
                 .vendor(vendor)
                 .momFile(request.getMomFile())
+                .contractStartDate(request.getContractStartDate())
+                .contractEndDate(request.getContractEndDate())
                 .latitude(request.getLatitude())
                 .longitude(request.getLongitude())
                 .iaSelected(request.getIaSelected())
@@ -83,6 +85,10 @@ public class IndustryAssociationBseRecommendationMapper {
         if (request.getLatitude() != null) bseRecommendation.setLatitude(request.getLatitude());
         if (request.getLongitude() != null) bseRecommendation.setLongitude(request.getLongitude());
         if (request.getMomFile() != null) bseRecommendation.setMomFile(request.getMomFile());
+        if (request.getContractStartDate() != null)
+            bseRecommendation.setContractStartDate(request.getContractStartDate());
+        if (request.getContractEndDate() != null)
+            bseRecommendation.setContractEndDate(request.getContractEndDate());
     }
 
     private void applyBasicBseDetails(
@@ -230,6 +236,9 @@ public class IndustryAssociationBseRecommendationMapper {
                         entity.getVendor() != null ? entity.getVendor().getVendorName() : null)
                 .userId(entity.getVendor() != null ? entity.getVendor().getId() : null)
                 .userName(entity.getVendor() != null ? entity.getVendor().getVendorName() : null)
+                .momFile(entity.getMomFile())
+                .contractStartDate(entity.getContractStartDate())
+                .contractEndDate(entity.getContractEndDate())
                 .build();
     }
 }

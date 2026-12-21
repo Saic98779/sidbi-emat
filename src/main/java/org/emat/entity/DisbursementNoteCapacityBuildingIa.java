@@ -98,4 +98,11 @@ public class DisbursementNoteCapacityBuildingIa extends BaseEntity {
 
     @Column(name = "APPROVED_DATE")
     private LocalDate approvedDate;
-}
+
+    @ManyToOne
+    @JoinColumn(name = "current_stage_id")
+    private Stage currentStage;
+
+    @Column(name = "STAGE_REMARK")
+    private String stageRemark;
+}

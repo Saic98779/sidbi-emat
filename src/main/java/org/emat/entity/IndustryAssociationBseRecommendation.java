@@ -171,4 +171,10 @@ public class IndustryAssociationBseRecommendation extends BaseEntity {
 
     @Column(name = "MOM_FILE")
     private String momFile;
+
+    @Column(name = "CONTRACT_START_DATE")
+    private LocalDate contractStartDate;
+
+    @Column(name = "CONTRACT_END_DATE")
+    private LocalDate contractEndDate;
 }

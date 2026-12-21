@@ -30,4 +30,10 @@ public class DisbursementCapexResponse {
     private BigDecimal amountRecommendedForDisbursement;
     private String accountCode;
     private Boolean recommendation;
+
+    @JsonSerialize(using = PiiIdEncryptSerializer.class)
+    private Long currentStageId;
+
+    private String currentStage;
+    private String stageRemark;
 }

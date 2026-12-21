@@ -65,6 +65,9 @@ public class DiaEnhancementMapper {
                 .createdBy(enhancement.getCreatedBy())
                 .updatedBy(enhancement.getUpdatedBy())
                 .isActive(enhancement.getIsActive())
+                .currentStageId(StageLabels.idOf(enhancement.getCurrentStage()))
+                .currentStage(StageLabels.labelOf(enhancement.getCurrentStage()))
+                .stageRemark(enhancement.getStageRemark())
                 .build();
     }
 }
