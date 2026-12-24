@@ -1,7 +1,11 @@
 package org.emat.mapper;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import org.emat.dto.BseSalaryRequest;
@@ -100,34 +104,62 @@ public class BseSalaryMapper {
                         .toList());
     }
 
-    public List<MonthlySalaryDetails> mapUpdateDetails(
-            List<MonthlySalaryDetailsUpdateRequest> requests,
+    /**
+     * Applies the requested rows to the saved ones, matching by row ID: a row with an ID is updated
+     * (fields left out keep their value), a row without one is added, and saved rows missing from
+     * the request are removed.
+     */
+    public void applyUpdateDetails(
             BseSalary parent,
+            List<MonthlySalaryDetailsUpdateRequest> requests,
             Function<Long, IndustryAssociationBseRecommendation> bseResolver) {
-        if (requests == null) {
-            return new ArrayList<>();
+        if (parent.getMonthlySalaryDetails() == null) {
+            parent.setMonthlySalaryDetails(new ArrayList<>());
         }
-        return new ArrayList<>(
-                requests.stream()
-                        .map(
-                                r -> {
-                                    MonthlySalaryDetails detail = new MonthlySalaryDetails();
-                                    detail.setBseSalary(parent);
-                                    detail.setBse(resolveBse(r.getBseId(), bseResolver));
-                                    detail.setSalaryMonth(r.getSalaryMonth());
-                                    detail.setSalaryYear(r.getSalaryYear());
-                                    detail.setWorkingDays(r.getWorkingDays());
-                                    detail.setPf(r.getPf());
-                                    detail.setDeductionAmount(r.getDeductionAmount());
-                                    detail.setAdditionalAmount(r.getAdditionalAmount());
-                                    detail.setAdditionalAmountReason(
-                                            r.getAdditionalAmountReason());
-                                    detail.setPaymentToBse(r.getPaymentToBse());
-                                    detail.setMonthlySalary(r.getMonthlySalary());
-                                    detail.setStageRemark(r.getStageRemark());
-                                    return detail;
-                                })
-                        .toList());
+        List<MonthlySalaryDetails> saved = parent.getMonthlySalaryDetails();
+        Map<Long, MonthlySalaryDetails> savedById = new HashMap<>();
+        saved.forEach(detail -> savedById.put(detail.getId(), detail));
+
+        Set<Long> keptIds = new HashSet<>();
+        List<MonthlySalaryDetails> added = new ArrayList<>();
+        for (MonthlySalaryDetailsUpdateRequest request : requests) {
+            MonthlySalaryDetails detail;
+            if (request.getId() == null) {
+                detail = new MonthlySalaryDetails();
+                detail.setBseSalary(parent);
+                added.add(detail);
+            } else {
+                detail = savedById.get(request.getId());
+                if (detail == null) {
+                    throw new IllegalArgumentException(
+                            "Monthly salary detail does not belong to this salary record");
+                }
+                if (!keptIds.add(request.getId())) {
+                    throw new IllegalArgumentException(
+                            "The same monthly salary detail was sent more than once");
+                }
+            }
+            applyDetailFields(detail, request, bseResolver);
+        }
+        saved.removeIf(detail -> !keptIds.contains(detail.getId()));
+        saved.addAll(added);
+    }
+
+    private void applyDetailFields(
+            MonthlySalaryDetails detail,
+            MonthlySalaryDetailsUpdateRequest request,
+            Function<Long, IndustryAssociationBseRecommendation> bseResolver) {
+        applyIfNotNull(resolveBse(request.getBseId(), bseResolver), detail::setBse);
+        applyIfNotNull(request.getSalaryMonth(), detail::setSalaryMonth);
+        applyIfNotNull(request.getSalaryYear(), detail::setSalaryYear);
+        applyIfNotNull(request.getWorkingDays(), detail::setWorkingDays);
+        applyIfNotNull(request.getPf(), detail::setPf);
+        applyIfNotNull(request.getDeductionAmount(), detail::setDeductionAmount);
+        applyIfNotNull(request.getAdditionalAmount(), detail::setAdditionalAmount);
+        applyIfNotNull(request.getAdditionalAmountReason(), detail::setAdditionalAmountReason);
+        applyIfNotNull(request.getPaymentToBse(), detail::setPaymentToBse);
+        applyIfNotNull(request.getMonthlySalary(), detail::setMonthlySalary);
+        applyIfNotNull(request.getStageRemark(), detail::setStageRemark);
     }
 
     private IndustryAssociationBseRecommendation resolveBse(
