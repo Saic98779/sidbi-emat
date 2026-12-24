@@ -26,6 +26,7 @@ public class DisbursementCapexRequest {
     private BigDecimal disbursementSought;
     private LocalDate invoiceDate;
     private List<InvoiceDto> invoices;
+    private List<String> capexItemAttachments;
     private String natureOfPayment;
     private String preDisbursementCompliance;
     private String gtCapexVerificationComments;

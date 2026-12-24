@@ -1,5 +1,6 @@
 package org.emat.mapper;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.emat.dto.DisbursementCapexRequest;
 import org.emat.dto.DisbursementCapexResponse;
@@ -19,6 +20,7 @@ public class DisbursementCapexMapper {
                 .disbursementSought(request.getDisbursementSought())
                 .invoiceDate(request.getInvoiceDate())
                 .invoices(toInvoiceEntities(request.getInvoices()))
+                .capexItemAttachments(copyOf(request.getCapexItemAttachments()))
                 .natureOfPayment(request.getNatureOfPayment())
                 .preDisbursementCompliance(request.getPreDisbursementCompliance())
                 .gtCapexVerificationComments(request.getGtCapexVerificationComments())
@@ -38,6 +40,14 @@ public class DisbursementCapexMapper {
             }
             existing.getInvoices().clear();
             existing.getInvoices().addAll(toInvoiceEntities(request.getInvoices()));
+        }
+        // Like invoices: missing keeps the saved attachments, an empty list removes them.
+        if (request.getCapexItemAttachments() != null) {
+            if (existing.getCapexItemAttachments() == null) {
+                existing.setCapexItemAttachments(new ArrayList<>());
+            }
+            existing.getCapexItemAttachments().clear();
+            existing.getCapexItemAttachments().addAll(request.getCapexItemAttachments());
         }
         existing.setNatureOfPayment(request.getNatureOfPayment());
         existing.setPreDisbursementCompliance(request.getPreDisbursementCompliance());
@@ -61,6 +71,7 @@ public class DisbursementCapexMapper {
                 .disbursementSought(expenditure.getDisbursementSought())
                 .invoiceDate(expenditure.getInvoiceDate())
                 .invoices(toInvoiceDtos(expenditure.getInvoices()))
+                .capexItemAttachments(copyOf(expenditure.getCapexItemAttachments()))
                 .natureOfPayment(expenditure.getNatureOfPayment())
                 .preDisbursementCompliance(expenditure.getPreDisbursementCompliance())
                 .gtCapexVerificationComments(expenditure.getGtCapexVerificationComments())
@@ -71,6 +82,10 @@ public class DisbursementCapexMapper {
                 .currentStage(StageLabels.labelOf(expenditure.getCurrentStage()))
                 .stageRemark(expenditure.getStageRemark())
                 .build();
+    }
+
+    private List<String> copyOf(List<String> values) {
+        return values == null ? null : new ArrayList<>(values);
     }
 
     private List<Invoice> toInvoiceEntities(List<InvoiceDto> invoices) {
@@ -87,6 +102,8 @@ public class DisbursementCapexMapper {
                                         .totalAmount(invoice.getTotalAmount())
                                         .eventOrExposureVisitName(
                                                 invoice.getEventOrExposureVisitName())
+                                        .invoiceFile(invoice.getInvoiceFile())
+                                        .detailsOfItems(invoice.getDetailsOfItems())
                                         .build())
                 .toList();
     }
@@ -105,6 +122,8 @@ public class DisbursementCapexMapper {
                                         .totalAmount(invoice.getTotalAmount())
                                         .eventOrExposureVisitName(
                                                 invoice.getEventOrExposureVisitName())
+                                        .invoiceFile(invoice.getInvoiceFile())
+                                        .detailsOfItems(invoice.getDetailsOfItems())
                                         .build())
                 .toList();
     }

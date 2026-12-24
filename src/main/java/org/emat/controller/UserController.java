@@ -12,6 +12,7 @@ import org.emat.dto.ChangePasswordRequest;
 import org.emat.dto.CreateUserRequest;
 import org.emat.dto.LoginRequest;
 import org.emat.dto.LoginResponse;
+import org.emat.dto.UpdateUserStatusRequest;
 import org.emat.dto.UserResponse;
 import org.emat.enums.Role;
 import org.emat.exception.CaptchaValidationException;
@@ -22,6 +23,7 @@ import org.emat.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -75,6 +77,26 @@ public class UserController {
                 .body(
                         ApiResponse.created(
                                 "User created successfully", userService.createUser(request)));
+    }
+
+    /**
+     * Enable or disable a user (administrators only). A disabled user cannot log in, and their
+     * existing sessions stop working. PATCH /users/{id}/status
+     */
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    public ResponseEntity<ApiResponse<UserResponse>> updateUserStatus(
+            @PathVariable("id") Long id,
+            @RequestBody UpdateUserStatusRequest request,
+            Principal principal) {
+        UserResponse user =
+                userService.updateUserStatus(id, request.getActive(), principal.getName());
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        user.isActive()
+                                ? "User enabled successfully"
+                                : "User disabled successfully",
+                        user));
     }
 
     /** Get all users. GET /api/users */

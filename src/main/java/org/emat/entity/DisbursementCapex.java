@@ -45,6 +45,15 @@ public class DisbursementCapex extends BaseEntity {
             joinColumns = @JoinColumn(name = "NOTE_ID"))
     private List<Invoice> invoices;
 
+    // Capex item attachments (uploaded file URLs / paths)
+    @ElementCollection
+    @CollectionTable(
+            name = "DISBURSEMENT_CAPEX_ITEM_ATTACHMENT",
+            joinColumns = @JoinColumn(name = "CAPEX_ID"))
+    @OrderColumn(name = "ATTACHMENT_ORDER")
+    @Column(name = "ATTACHMENT", length = 2050)
+    private List<String> capexItemAttachments;
+
     // Nature of Payment
     @Column(name = "NATURE_OF_PAYMENT", length = 2500)
     private String natureOfPayment;

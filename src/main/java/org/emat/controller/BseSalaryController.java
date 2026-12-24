@@ -25,7 +25,7 @@ public class BseSalaryController {
     private final BseSalaryService bseSalaryService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('bseSalaryCreate'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<BseSalaryResponse>> create(
             @RequestBody BseSalaryRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -36,7 +36,7 @@ public class BseSalaryController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('bseSalaryRead'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<BseSalaryResponse>> getById(@PathVariable Long id) {
         return ResponseEntity.ok(
                 ApiResponse.success(
@@ -44,7 +44,7 @@ public class BseSalaryController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('bseSalaryRead'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<List<BseSalaryResponse>>> getAll() {
         return ResponseEntity.ok(
                 ApiResponse.success(
@@ -52,7 +52,7 @@ public class BseSalaryController {
     }
 
     @GetMapping("/vendor/{vendorId}/disbursed-till-date")
-    @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('bseSalaryRead'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<BigDecimal>> getDisbursedTillDateByVendorId(
             @PathVariable Long vendorId) {
         return ResponseEntity.ok(
@@ -62,8 +62,7 @@ public class BseSalaryController {
     }
 
     @GetMapping("/approved-industry-associations")
-    @PreAuthorize(
-            "hasAnyRole(@endpointRolePolicyService.resolveRoles('bseSalaryApprovedIndustryAssociationsRead'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<List<String>>> getApprovedIndustryAssociationNames() {
         return ResponseEntity.ok(
                 ApiResponse.success(
@@ -72,7 +71,7 @@ public class BseSalaryController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('bseSalaryUpdate'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<BseSalaryResponse>> update(
             @PathVariable Long id, @RequestBody BseSalaryUpdateRequest request) {
         return ResponseEntity.ok(
@@ -92,7 +91,7 @@ public class BseSalaryController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole(@endpointRolePolicyService.resolveRoles('bseSalaryDelete'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
         bseSalaryService.delete(id);
         return ResponseEntity.ok(ApiResponse.success("BSE salary deleted successfully", null));

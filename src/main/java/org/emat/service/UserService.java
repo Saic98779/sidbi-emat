@@ -11,6 +11,14 @@ public interface UserService {
     /** Create a new user. */
     UserResponse createUser(CreateUserRequest request);
 
+    /**
+     * Enable or disable a user. Disabling also ends the user's sessions: every request re-checks the
+     * flag (see JwtAuthenticationFilter).
+     *
+     * @param currentUsername the admin making the change, who may not disable their own account
+     */
+    UserResponse updateUserStatus(Long id, Boolean active, String currentUsername);
+
     /** Get a user by ID. */
     UserResponse getUserById(Long id);
 
