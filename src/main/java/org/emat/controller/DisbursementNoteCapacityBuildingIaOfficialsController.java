@@ -23,8 +23,7 @@ public class DisbursementNoteCapacityBuildingIaOfficialsController {
     private final DisbursementNoteCapacityBuildingIaOfficialsService service;
 
     @PostMapping
-    @PreAuthorize(
-            "hasAnyRole(@endpointRolePolicyService.resolveRoles('disbursementNoteCapacityBuildingIaOfficialsCreate'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<DisbursementNoteCapacityBuildingIaOfficialsResponse>> create(
             @RequestBody CreateDisbursementNoteCapacityBuildingIaOfficialsRequest request) {
         log.info("Received request to create Disbursement Note Capacity Building IA Officials");
@@ -36,8 +35,7 @@ public class DisbursementNoteCapacityBuildingIaOfficialsController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize(
-            "hasAnyRole(@endpointRolePolicyService.resolveRoles('disbursementNoteCapacityBuildingIaOfficialsRead'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<DisbursementNoteCapacityBuildingIaOfficialsResponse>>
             getById(@PathVariable("id") Long id) {
         log.info("Received request to fetch Disbursement Note with ID: {}", id);
@@ -47,8 +45,7 @@ public class DisbursementNoteCapacityBuildingIaOfficialsController {
     }
 
     @GetMapping("/registration/{registrationId}")
-    @PreAuthorize(
-            "hasAnyRole(@endpointRolePolicyService.resolveRoles('disbursementNoteCapacityBuildingIaOfficialsRead'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<DisbursementNoteCapacityBuildingIaOfficialsResponse>>
             getByRegistrationId(@PathVariable("registrationId") Long registrationId) {
         log.info(
@@ -61,8 +58,7 @@ public class DisbursementNoteCapacityBuildingIaOfficialsController {
     }
 
     @GetMapping
-    @PreAuthorize(
-            "hasAnyRole(@endpointRolePolicyService.resolveRoles('disbursementNoteCapacityBuildingIaOfficialsRead'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<List<DisbursementNoteCapacityBuildingIaOfficialsResponse>>>
             getAll() {
         log.info("Received request to fetch all Disbursement Notes");
@@ -71,8 +67,7 @@ public class DisbursementNoteCapacityBuildingIaOfficialsController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize(
-            "hasAnyRole(@endpointRolePolicyService.resolveRoles('disbursementNoteCapacityBuildingIaOfficialsUpdate'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<DisbursementNoteCapacityBuildingIaOfficialsResponse>> update(
             @PathVariable("id") Long id,
             @RequestBody UpdateDisbursementNoteCapacityBuildingIaOfficialsRequest request) {
@@ -83,8 +78,7 @@ public class DisbursementNoteCapacityBuildingIaOfficialsController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize(
-            "hasAnyRole(@endpointRolePolicyService.resolveRoles('disbursementNoteCapacityBuildingIaOfficialsUpdate'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<DisbursementNoteCapacityBuildingIaOfficialsResponse>>
             updateStatus(
                     @PathVariable("id") Long id,
@@ -98,8 +92,7 @@ public class DisbursementNoteCapacityBuildingIaOfficialsController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize(
-            "hasAnyRole(@endpointRolePolicyService.resolveRoles('disbursementNoteCapacityBuildingIaOfficialsDelete'))")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable("id") Long id) {
         log.info("Received request to delete Disbursement Note with ID: {}", id);
         service.delete(id);

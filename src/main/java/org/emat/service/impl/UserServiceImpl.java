@@ -1,12 +1,14 @@
 package org.emat.service.impl;
 
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.CreateUserRequest;
 import org.emat.dto.UserResponse;
 import org.emat.entity.User;
 import org.emat.entity.Vendor;
 import org.emat.enums.Role;
 import org.emat.event.UserCreatedEvent;
+import org.emat.exception.EntityNotFoundException;
 import org.emat.repository.UserRepository;
 import org.emat.repository.VendorRepository;
 import org.emat.service.UserService;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Service class for User operations. */
 @Service
+@Slf4j
 @Transactional
 public class UserServiceImpl implements UserService {
 
@@ -84,6 +87,29 @@ public class UserServiceImpl implements UserService {
                         savedUser.getFirstName(),
                         savedUser.getLastName()));
 
+        return convertToResponse(savedUser);
+    }
+
+    /** Enable or disable a user. */
+    @Override
+    public UserResponse updateUserStatus(Long id, Boolean active, String currentUsername) {
+        if (active == null) {
+            throw new IllegalArgumentException("active is required");
+        }
+        User user =
+                userRepository
+                        .findById(id)
+                        .orElseThrow(
+                                () -> new EntityNotFoundException("User not found with id: " + id));
+        // Also guarantees that at least one administrator always stays enabled.
+        if (!active && user.getUsername().equals(currentUsername)) {
+            throw new IllegalArgumentException("You cannot disable your own account");
+        }
+
+        user.setActive(active);
+        // Flush so that the response carries the new updatedAt.
+        User savedUser = userRepository.saveAndFlush(user);
+        log.info("User id {} {} by {}", id, active ? "enabled" : "disabled", currentUsername);
         return convertToResponse(savedUser);
     }
 

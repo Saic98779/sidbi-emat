@@ -124,6 +124,8 @@ public class DisbursementNoteCapacityBuildingIaMapper {
                                         .totalAmount(invoice.getTotalAmount())
                                         .eventOrExposureVisitName(
                                                 invoice.getEventOrExposureVisitName())
+                                        .invoiceFile(invoice.getInvoiceFile())
+                                        .detailsOfItems(invoice.getDetailsOfItems())
                                         .build())
                 .toList();
     }
@@ -142,6 +144,8 @@ public class DisbursementNoteCapacityBuildingIaMapper {
                                         .totalAmount(invoice.getTotalAmount())
                                         .eventOrExposureVisitName(
                                                 invoice.getEventOrExposureVisitName())
+                                        .invoiceFile(invoice.getInvoiceFile())
+                                        .detailsOfItems(invoice.getDetailsOfItems())
                                         .build())
                 .toList();
     }

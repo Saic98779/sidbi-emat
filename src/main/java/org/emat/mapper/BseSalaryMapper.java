@@ -207,6 +207,8 @@ public class BseSalaryMapper {
                                         .totalAmount(invoice.getTotalAmount())
                                         .eventOrExposureVisitName(
                                                 invoice.getEventOrExposureVisitName())
+                                        .invoiceFile(invoice.getInvoiceFile())
+                                        .detailsOfItems(invoice.getDetailsOfItems())
                                         .build())
                 .toList();
     }
@@ -225,6 +227,8 @@ public class BseSalaryMapper {
                                         .totalAmount(invoice.getTotalAmount())
                                         .eventOrExposureVisitName(
                                                 invoice.getEventOrExposureVisitName())
+                                        .invoiceFile(invoice.getInvoiceFile())
+                                        .detailsOfItems(invoice.getDetailsOfItems())
                                         .build())
                 .toList();
     }

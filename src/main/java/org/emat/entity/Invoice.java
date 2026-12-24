@@ -33,4 +33,10 @@ public class Invoice {
 
     @Column(name = "EVENT_OR_EXPOSURE_VISIT_NAME", length = 250)
     private String eventOrExposureVisitName;
+
+    @Column(name = "INVOICE_FILE", length = 2050)
+    private String invoiceFile;
+
+    @Column(name = "DETAILS_OF_ITEMS", length = 2500)
+    private String detailsOfItems;
 }

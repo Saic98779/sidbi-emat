@@ -8,20 +8,26 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * JWT Authentication Filter Intercepts requests and validates JWT tokens from Authorization header
+ *
+ * <p>Login also stores the user in the HTTP session, so both the session and the token are checked
+ * against the user's active flag on every request. That is what logs a disabled user out.
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -39,6 +45,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
+
+        endSessionIfUserDisabled(request);
 
         String authHeader = request.getHeader("Authorization");
         String cookieToken = extractTokenFromCookie(request);
@@ -71,15 +79,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         && SecurityContextHolder.getContext().getAuthentication() == null) {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
-                    // Create authentication token
-                    UsernamePasswordAuthenticationToken authToken =
-                            new UsernamePasswordAuthenticationToken(
-                                    userDetails, null, userDetails.getAuthorities());
+                    if (userDetails.isEnabled()) {
+                        // Create authentication token
+                        UsernamePasswordAuthenticationToken authToken =
+                                new UsernamePasswordAuthenticationToken(
+                                        userDetails, null, userDetails.getAuthorities());
 
-                    authToken.setDetails(
-                            new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
-                    logger.debug("SecurityContext set for user: " + username);
+                        authToken.setDetails(
+                                new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(authToken);
+                        logger.debug("SecurityContext set for user: " + username);
+                    } else {
+                        // Continue unauthenticated, so public endpoints such as login still work
+                        logger.debug("Ignoring JWT token of disabled user: " + username);
+                    }
                 }
             } catch (Exception e) {
                 // Invalid token - continue without authentication
@@ -88,6 +101,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    /** Drops a login restored from the HTTP session if that user was since disabled or removed. */
+    private void endSessionIfUserDisabled(HttpServletRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || isEnabled(authentication.getName())) {
+            return;
+        }
+        logger.debug("Ending session of disabled user: " + authentication.getName());
+        SecurityContextHolder.clearContext();
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+    }
+
+    private boolean isEnabled(String username) {
+        try {
+            return userDetailsService.loadUserByUsername(username).isEnabled();
+        } catch (UsernameNotFoundException e) {
+            return false;
+        }
     }
 
     private String extractTokenFromCookie(HttpServletRequest request) {

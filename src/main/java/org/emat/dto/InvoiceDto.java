@@ -19,4 +19,6 @@ public class InvoiceDto {
     private BigDecimal igstAt18Percent;
     private BigDecimal totalAmount;
     private String eventOrExposureVisitName;
+    private String invoiceFile;
+    private String detailsOfItems;
 }
