@@ -215,6 +215,28 @@ public class IndustryAssociationBseRecommendationServiceImpl
     }
 
     @Override
+    @Transactional
+    public BseRecommendationResponse reassignIa(Long bseId, Long registrationId) {
+        log.info("Re-assigning BSE recommendation {} to IA {}", bseId, registrationId);
+
+        IndustryAssociationBseRecommendation bse =
+                bseRecommendationValidator.getActiveRecommendationOrThrow(bseId);
+        IndustryAssociationRegistration newRegistration =
+                bseRecommendationValidator.getRegistrationOrThrow(registrationId);
+
+        bse.setRegistration(newRegistration);
+        bse.setIaMapped(false);
+        bse.setIaSelected(false);
+
+        IndustryAssociationBseRecommendation saved = bseRecommendationRepository.save(bse);
+        log.info(
+                "BSE recommendation {} re-assigned to IA {} successfully",
+                bseId,
+                registrationId);
+        return bseRecommendationMapper.toResponse(saved);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<BseIndustryAssociationResponse> getIndustryAssociationsForCurrentBse() {
         User currentUser =

@@ -32,4 +32,7 @@ public interface IndustryAssociationBseRecommendationService {
     List<BseRecommendationResponse> getSelectedBseByVendor(Long userId);
 
     List<BseIndustryAssociationResponse> getIndustryAssociationsForCurrentBse();
+
+    /** Re-assigns a BSE recommendation to a different IA, clearing iaMapped and iaSelected. */
+    BseRecommendationResponse reassignIa(Long bseId, Long registrationId);
 }
