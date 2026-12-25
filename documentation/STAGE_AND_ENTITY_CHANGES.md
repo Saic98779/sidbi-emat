@@ -17,6 +17,7 @@
 - Added `getBseOrThrow()` to `BseSalaryValidator`.
 - Added API `PATCH /bse-salary/{id}/stage`.
 - Added `tdsApplicable`, `tdsNotApplicableReason`, `gstinNotApplicableReason` to request/update/response (requires `db/bse-salary-tds-gstin-reasons.sql`).
+- Create and update now return `400` if a BSE would be paid more than once for the same calendar month, in the same note or across active notes. A valid salary month and year are required for every BSE in the note.
 
 ## DIA Enhancement
 - Added `currentStageId`, `currentStage`, `stageRemark` to response.
