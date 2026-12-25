@@ -11,7 +11,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface DisbursementCapexRepository extends JpaRepository<DisbursementCapex, Long> {
 
-    Optional<DisbursementCapex> findByRegistrationId(Long registrationId);
+    // An IA can have many capex notes; this returns the most recent one.
+    Optional<DisbursementCapex> findFirstByRegistrationIdOrderByIdDesc(Long registrationId);
 
     @Query(
             "SELECT COALESCE(SUM(d.amountRecommendedForDisbursement), 0) FROM DisbursementCapex d"

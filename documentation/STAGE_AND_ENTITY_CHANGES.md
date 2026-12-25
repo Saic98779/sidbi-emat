@@ -16,6 +16,7 @@
 - Monthly salary detail response now returns `bseId`, `bseName`, `manpowerAgencyName`.
 - Added `getBseOrThrow()` to `BseSalaryValidator`.
 - Added API `PATCH /bse-salary/{id}/stage`.
+- Added `tdsApplicable`, `tdsNotApplicableReason`, `gstinNotApplicableReason` to request/update/response (requires `db/bse-salary-tds-gstin-reasons.sql`).
 
 ## DIA Enhancement
 - Added `currentStageId`, `currentStage`, `stageRemark` to response.
@@ -32,6 +33,11 @@
 ## Disbursement Note Capacity Building IA
 - Added `currentStageId`, `currentStage`, `stageRemark` to response.
 - Added API `PATCH /disbursement-note-capacity-building-ia/{id}/stage`.
+
+## Disbursement Note Capacity Building IA Officials
+- Added `currentStageId`, `currentStage`, `stageRemark` to response.
+- Added API `PATCH /disbursement-note-capacity-building-ia-officials/{id}/stage`.
+- Requires `db/disbursement-note-cb-ia-officials-stage.sql`.
 
 ## BSE Recommendation
 - Fixed column names `CONTRECT_START_DATE` / `CONTRECT_END_DATE` → `CONTRACT_START_DATE` / `CONTRACT_END_DATE`.

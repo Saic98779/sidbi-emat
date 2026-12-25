@@ -25,6 +25,9 @@ public class BseSalaryRequest {
     private BigDecimal disbursementSoughtIn;
     private String natureOfPayment;
     private List<InvoiceDto> invoices;
+    private Boolean tdsApplicable;
+    private String tdsNotApplicableReason;
+    private String gstinNotApplicableReason;
 
     private String complianceTerms;
     private BigDecimal recommendedDisbursementAmount;
