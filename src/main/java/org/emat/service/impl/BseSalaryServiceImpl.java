@@ -44,6 +44,7 @@ public class BseSalaryServiceImpl implements BseSalaryService {
         entity.setMonthlySalaryDetails(
                 bseSalaryMapper.mapCreateDetails(
                         request.getDetails(), entity, bseSalaryValidator::getBseOrThrow));
+        bseSalaryValidator.validateSalaryPaidOncePerMonth(entity);
         return bseSalaryMapper.toResponse(vendorDisbursementRepository.save(entity));
     }
 
@@ -90,7 +91,17 @@ public class BseSalaryServiceImpl implements BseSalaryService {
             bseSalaryMapper.applyUpdateDetails(
                     entity, request.getDetails(), bseSalaryValidator::getBseOrThrow);
         }
+        if (changesPaidMonths(request)) {
+            bseSalaryValidator.validateSalaryPaidOncePerMonth(entity);
+        }
         return bseSalaryMapper.toResponse(vendorDisbursementRepository.save(entity));
+    }
+
+    private static boolean changesPaidMonths(BseSalaryUpdateRequest request) {
+        return request.getSalaryMonth() != null
+                || request.getSalaryYear() != null
+                || request.getSelectedBseIds() != null
+                || request.getDetails() != null;
     }
 
     @Override

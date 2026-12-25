@@ -1,10 +1,13 @@
 package org.emat.repository;
 
+import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.emat.entity.IndustryAssociationBseRecommendation;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -12,6 +15,11 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface IndustryAssociationBseRecommendationRepository
         extends JpaRepository<IndustryAssociationBseRecommendation, Long> {
+
+    /** Locks the given BSEs until the transaction ends; ordered so that callers cannot deadlock. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM IndustryAssociationBseRecommendation b WHERE b.id IN :ids ORDER BY b.id")
+    List<IndustryAssociationBseRecommendation> lockAllByIds(@Param("ids") Collection<Long> ids);
 
     /** Find all active BSE recommendations */
     List<IndustryAssociationBseRecommendation> findByIsActiveTrue();
