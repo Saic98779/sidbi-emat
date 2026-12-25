@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.CreateDisbursementNoteCapacityBuildingIaOfficialsRequest;
 import org.emat.dto.DisbursementNoteCapacityBuildingIaOfficialsResponse;
+import org.emat.dto.StageUpdateRequest;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaOfficialsRequest;
 import org.emat.dto.UpdateDisbursementNoteCapacityBuildingIaOfficialsStatusRequest;
 import org.emat.entity.DisbursementNoteCapacityBuildingIaOfficials;
@@ -14,6 +15,7 @@ import org.emat.enums.Status;
 import org.emat.mapper.DisbursementNoteCapacityBuildingIaOfficialsMapper;
 import org.emat.repository.DisbursementNoteCapacityBuildingIaOfficialsRepository;
 import org.emat.service.DisbursementNoteCapacityBuildingIaOfficialsService;
+import org.emat.service.StageService;
 import org.emat.validator.DisbursementNoteCapacityBuildingIaOfficialsValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +30,7 @@ public class DisbursementNoteCapacityBuildingIaOfficialsServiceImpl
     private final DisbursementNoteCapacityBuildingIaOfficialsRepository repository;
     private final DisbursementNoteCapacityBuildingIaOfficialsMapper mapper;
     private final DisbursementNoteCapacityBuildingIaOfficialsValidator validator;
+    private final StageService stageService;
 
     @Override
     public DisbursementNoteCapacityBuildingIaOfficialsResponse create(
@@ -103,6 +106,15 @@ public class DisbursementNoteCapacityBuildingIaOfficialsServiceImpl
         } else {
             note.setApprovedDate(null);
         }
+        return mapper.toResponse(repository.save(note));
+    }
+
+    @Override
+    public DisbursementNoteCapacityBuildingIaOfficialsResponse updateStage(
+            Long id, StageUpdateRequest request) {
+        DisbursementNoteCapacityBuildingIaOfficials note = validator.getByIdOrThrow(id);
+        note.setCurrentStage(stageService.getStageOrThrow(request.getStageId()));
+        note.setStageRemark(request.getStageRemark());
         return mapper.toResponse(repository.save(note));
     }
 }

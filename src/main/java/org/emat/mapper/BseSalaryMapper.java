@@ -34,6 +34,9 @@ public class BseSalaryMapper {
         entity.setDisbursementSoughtIn(request.getDisbursementSoughtIn());
         entity.setNatureOfPayment(request.getNatureOfPayment());
         entity.setInvoices(toInvoiceEntities(request.getInvoices()));
+        entity.setTdsApplicable(request.getTdsApplicable());
+        entity.setTdsNotApplicableReason(request.getTdsNotApplicableReason());
+        entity.setGstinNotApplicableReason(request.getGstinNotApplicableReason());
         entity.setComplianceTerms(request.getComplianceTerms());
         entity.setRecommendedDisbursementAmount(request.getRecommendedDisbursementAmount());
         entity.setAccountCode(request.getAccountCode());
@@ -63,6 +66,10 @@ public class BseSalaryMapper {
             entity.getInvoices().clear();
             entity.getInvoices().addAll(toInvoiceEntities(request.getInvoices()));
         }
+        applyIfNotNull(request.getTdsApplicable(), entity::setTdsApplicable);
+        applyIfNotNull(request.getTdsNotApplicableReason(), entity::setTdsNotApplicableReason);
+        applyIfNotNull(
+                request.getGstinNotApplicableReason(), entity::setGstinNotApplicableReason);
         applyIfNotNull(request.getComplianceTerms(), entity::setComplianceTerms);
         applyIfNotNull(
                 request.getRecommendedDisbursementAmount(), entity::setRecommendedDisbursementAmount);
@@ -182,6 +189,9 @@ public class BseSalaryMapper {
                 .disbursementSoughtIn(entity.getDisbursementSoughtIn())
                 .natureOfPayment(entity.getNatureOfPayment())
                 .invoices(toInvoiceDtos(entity.getInvoices()))
+                .tdsApplicable(entity.getTdsApplicable())
+                .tdsNotApplicableReason(entity.getTdsNotApplicableReason())
+                .gstinNotApplicableReason(entity.getGstinNotApplicableReason())
                 .complianceTerms(entity.getComplianceTerms())
                 .recommendedDisbursementAmount(entity.getRecommendedDisbursementAmount())
                 .accountCode(entity.getAccountCode())

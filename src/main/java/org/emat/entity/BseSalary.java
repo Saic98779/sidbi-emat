@@ -53,6 +53,15 @@ public class BseSalary extends BaseEntity {
             joinColumns = @JoinColumn(name = "NOTE_ID"))
     private List<Invoice> invoices;
 
+    @Column(name = "TDS_APPLICABLE")
+    private Boolean tdsApplicable;
+
+    @Column(name = "TDS_NOT_APPLICABLE_REASON", length = 2500)
+    private String tdsNotApplicableReason;
+
+    @Column(name = "GSTIN_NOT_APPLICABLE_REASON", length = 2500)
+    private String gstinNotApplicableReason;
+
     @Column(name = "COMPLIANCE_TERMS", length = 2500)
     private String complianceTerms;
 

@@ -9,12 +9,16 @@ import org.emat.dto.BseSalaryUpdateRequest;
 import org.emat.dto.StageUpdateRequest;
 import org.emat.entity.BseSalary;
 import org.emat.entity.IndustryAssociationRegistration;
+import org.emat.entity.User;
+import org.emat.enums.Role;
 import org.emat.mapper.BseSalaryMapper;
 import org.emat.repository.BseSalaryRepository;
 import org.emat.repository.IndustryAssociationRegistrationRepository;
 import org.emat.service.BseSalaryService;
 import org.emat.service.StageService;
+import org.emat.util.CommonUtil;
 import org.emat.validator.BseSalaryValidator;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +31,7 @@ public class BseSalaryServiceImpl implements BseSalaryService {
     private final BseSalaryMapper bseSalaryMapper;
     private final BseSalaryValidator bseSalaryValidator;
     private final StageService stageService;
+    private final CommonUtil commonUtil;
 
     @Override
     @Transactional
@@ -48,10 +53,20 @@ public class BseSalaryServiceImpl implements BseSalaryService {
         return bseSalaryMapper.toResponse(bseSalaryValidator.getByIdOrThrow(id));
     }
 
+    /** A manpower agency gets only its own salary notes; every other role gets all of them. */
     @Override
     @Transactional(readOnly = true)
     public List<BseSalaryResponse> getAll() {
-        return vendorDisbursementRepository.findAll().stream()
+        User currentUser =
+                commonUtil
+                        .resolveCurrentUser()
+                        .orElseThrow(
+                                () -> new AccessDeniedException("Authenticated user not found"));
+        List<BseSalary> salaries =
+                currentUser.getRole() == Role.MANPOWER_AGENCY
+                        ? vendorDisbursementRepository.findByVendor_User_Id(currentUser.getId())
+                        : vendorDisbursementRepository.findAll();
+        return salaries.stream()
                 .map(bseSalaryMapper::toResponse)
                 .toList();
     }

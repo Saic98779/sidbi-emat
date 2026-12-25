@@ -35,7 +35,7 @@ public class DisbursementCapexValidator {
 
     public DisbursementCapex getByRegistrationIdOrThrow(Long registrationId) {
         return disbursementCapexRepository
-                .findByRegistrationId(registrationId)
+                .findFirstByRegistrationIdOrderByIdDesc(registrationId)
                 .orElseThrow(() -> new RuntimeException(NOT_FOUND_FOR_REGISTRATION));
     }
 }
