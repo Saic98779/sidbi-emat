@@ -114,9 +114,9 @@ public class IndustryAssociationAppraisalServiceImpl
                         .toList();
 
         return IndustryAssociationGrantProposalResponse.builder()
-                .grantProposedSalary(appraisal.getGrantProposedSalary())
-                .grantProposedCapex(appraisal.getGrantProposedCapex())
-                .grantProposedCapacityBuilding(appraisal.getGrantProposedCapacityBuilding())
+                .grantProposedSalary(salary.add(additionalSalary))
+                .grantProposedCapex(capex.add(additionalCapex))
+                .grantProposedCapacityBuilding(capacityBuilding.add(additionalCb))
                 .sanctionAmount(sanctionAmount)
                 .additionalCapexAmount(additionalCapex)
                 .additionalBseSalaryAmount(additionalSalary)
