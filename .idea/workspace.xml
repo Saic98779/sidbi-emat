@@ -7,14 +7,7 @@
     <option name="selectedModelId" value="auto" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="b51fb524-12b5-4cb4-8223-378d9eff42af" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/entity/IndustryAssociationBseRecommendation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/entity/IndustryAssociationBseRecommendation.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/exception/GlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/exception/GlobalExceptionHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/repository/IndustryAssociationBseRecommendationRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/repository/IndustryAssociationBseRecommendationRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/service/impl/IndustryAssociationBseRecommendationServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/service/impl/IndustryAssociationBseRecommendationServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/emat/validator/IndustryAssociationBseRecommendationValidator.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/emat/validator/IndustryAssociationBseRecommendationValidator.java" afterDir="false" />
-    </list>
+    <list default="true" id="b51fb524-12b5-4cb4-8223-378d9eff42af" name="Changes" comment="Merge branch 'prod' of https://github.com/Saic98779/sidbi-emat into sidbi-sameer&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />

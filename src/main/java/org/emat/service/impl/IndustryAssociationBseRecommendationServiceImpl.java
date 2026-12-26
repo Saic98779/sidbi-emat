@@ -274,6 +274,7 @@ public class IndustryAssociationBseRecommendationServiceImpl
                         ? currentUser.getEmail()
                         : username;
 
+
         return bseRecommendationRepository
                 .findActiveRegistrationsByBseIdentity(username, email)
                 .stream()
