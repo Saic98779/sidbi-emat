@@ -34,7 +34,7 @@ import org.springframework.util.StringUtils;
 public class IndustryAssociationBseRecommendationServiceImpl
         implements IndustryAssociationBseRecommendationService {
 
-    private static final String RECOMMENDED = "Recommended";
+    private static final String RECOMMENDED = "Selected";
     private static final String DEFAULT_BSE_PASSWORD = "Password@123";
 
     private final IndustryAssociationBseRecommendationRepository bseRecommendationRepository;
@@ -55,6 +55,7 @@ public class IndustryAssociationBseRecommendationServiceImpl
 
         IndustryAssociationRegistration registration =
                 bseRecommendationValidator.getRegistrationOrThrow(request.getRegistrationId());
+        bseRecommendationValidator.validateEmailUniquenessForCreate(request.getEmailId());
         Vendor vendor = bseRecommendationValidator.getVendorOrNull(request.getVendorId());
 
         IndustryAssociationBseRecommendation bseRecommendation =
@@ -64,6 +65,8 @@ public class IndustryAssociationBseRecommendationServiceImpl
         IndustryAssociationBseRecommendation saved =
                 bseRecommendationRepository.save(bseRecommendation);
         log.info("BSE recommendation created successfully with ID: {}", saved.getId());
+
+        createBseUserIfRecommended(saved);
 
         return bseRecommendationMapper.toResponse(saved);
     }
@@ -104,6 +107,8 @@ public class IndustryAssociationBseRecommendationServiceImpl
 
         IndustryAssociationBseRecommendation bseRecommendation =
                 bseRecommendationValidator.getActiveRecommendationOrThrow(id);
+        bseRecommendationValidator.validateEmailUniquenessForUpdate(
+                bseRecommendation, request.getEmailId());
         Vendor vendor = bseRecommendationValidator.getVendorOrNull(request.getVendorId());
 
         bseRecommendationMapper.applyUpdateRequest(
@@ -113,28 +118,40 @@ public class IndustryAssociationBseRecommendationServiceImpl
                 bseRecommendationRepository.save(bseRecommendation);
         log.info("BSE recommendation updated successfully with ID: {}", id);
 
-        createBseUserIfRecommended(
-                request.getCommitteeRecommendation(),
-                updated.getEmailId(),
-                updated.getBseName(),
-                updated.getMobileNumber(),
-                updated.getState(),
-                updated.getDistrict());
+        createBseUserIfRecommended(updated);
 
         return bseRecommendationMapper.toResponse(updated);
     }
 
-    private void createBseUserIfRecommended(
-            String committeeRecommendation, String emailId, String bseName, String mobileNumber,String state,String district) {
-        if (!RECOMMENDED.equals(committeeRecommendation)) {
+    /**
+     * Creates the BSE login once the committee has recommended the candidate. Works on the saved
+     * record, not the request, so it also applies when the email is added after the approval.
+     */
+    private void createBseUserIfRecommended(IndustryAssociationBseRecommendation bse) {
+        String committeeRecommendation = bse.getCommitteeRecommendation();
+        if (!StringUtils.hasText(committeeRecommendation)) {
             return;
         }
-        if (emailId == null || emailId.isBlank()) {
-            log.warn("Skipping BSE user creation: emailId is not provided");
+        if (!RECOMMENDED.equalsIgnoreCase(committeeRecommendation.trim())) {
+            log.info(
+                    "Skipping BSE user creation for recommendation {}: committee recommendation is"
+                            + " not '{}'",
+                    bse.getId(),
+                    RECOMMENDED);
             return;
         }
-        if (userRepository.existsByUsername(emailId) || userRepository.existsByEmail(emailId)) {
-            log.info("Skipping BSE user creation: user already exists for {}", emailId);
+        if (!StringUtils.hasText(bse.getEmailId())) {
+            log.warn(
+                    "Skipping BSE user creation for recommendation {}: emailId is not provided",
+                    bse.getId());
+            return;
+        }
+        String emailId = bse.getEmailId().trim();
+        if (userRepository.existsByUsername(emailId)
+                || userRepository.findFirstByEmailIgnoreCase(emailId).isPresent()) {
+            log.info(
+                    "Skipping BSE user creation for recommendation {}: user already exists",
+                    bse.getId());
             return;
         }
 
@@ -142,13 +159,13 @@ public class IndustryAssociationBseRecommendationServiceImpl
         userRequest.setUsername(emailId);
         userRequest.setPassword(DEFAULT_BSE_PASSWORD);
         userRequest.setEmail(emailId);
-        userRequest.setFirstName(bseName);
-        userRequest.setContactNo(mobileNumber);
+        userRequest.setFirstName(bse.getBseName());
+        userRequest.setContactNo(bse.getMobileNumber());
         userRequest.setRole(Role.BSE);
-        userRequest.setDistrict(district);
-        userRequest.setState(state);
+        userRequest.setDistrict(bse.getDistrict());
+        userRequest.setState(bse.getState());
         userService.createUser(userRequest);
-        log.info("Created BSE user with username {}", emailId);
+        log.info("Created BSE user for recommendation {}", bse.getId());
     }
 
     @Override
@@ -256,6 +273,7 @@ public class IndustryAssociationBseRecommendationServiceImpl
                 StringUtils.hasText(currentUser.getEmail())
                         ? currentUser.getEmail()
                         : username;
+
 
         return bseRecommendationRepository
                 .findActiveRegistrationsByBseIdentity(username, email)
