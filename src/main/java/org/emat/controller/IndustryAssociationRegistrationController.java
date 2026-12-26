@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.emat.dto.ApiResponse;
 import org.emat.dto.ApprovalRequest;
 import org.emat.dto.CreateIndustryAssociationRegistrationRequest;
+import org.emat.dto.IndustryAssociationImportResponse;
 import org.emat.dto.IndustryAssociationRegistrationResponse;
 import org.emat.dto.RegistrationDropdownDto;
 import org.emat.dto.StageHistoryResponse;
@@ -15,11 +16,15 @@ import org.emat.dto.UpdateIndustryAssociationRegistrationRequest;
 import org.emat.service.EndpointRolePolicyService;
 import org.emat.service.IndustryAssociationRegistrationService;
 import org.emat.util.PiiEncryptionService;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/industry-association-registrations")
@@ -156,5 +161,53 @@ public class IndustryAssociationRegistrationController {
                 ApiResponse.success(
                         "Registrations fetched successfully",
                         service.getRegistrationsByStageId(stageId)));
+    }
+
+    @Operation(
+            summary = "Import Industry Associations from Excel",
+            description =
+                    "Accepts an .xlsx file and bulk-imports Industry Association Registrations."
+                            + " Returns per-row results with success/failure details.")
+    @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize(
+            "hasAnyRole(@endpointRolePolicyService.resolveRoles('industryAssociationWrite'))")
+    public ResponseEntity<ApiResponse<IndustryAssociationImportResponse>> importFromExcel(
+            @RequestParam("file") MultipartFile file) {
+        log.info(
+                "Received Excel import request, filename: {}, size: {} bytes",
+                file.getOriginalFilename(),
+                file.getSize());
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error(400, "Uploaded file is empty"));
+        }
+        IndustryAssociationImportResponse response = service.importFromExcel(file);
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Import completed. Success: "
+                                + response.getSuccessCount()
+                                + ", Failed: "
+                                + response.getFailedCount(),
+                        response));
+    }
+
+    @Operation(
+            summary = "Download Industry Association import template",
+            description =
+                    "Returns a pre-formatted .xlsx template with headers and a sample row for"
+                            + " bulk import.")
+    @GetMapping("/import/template")
+    public ResponseEntity<byte[]> downloadImportTemplate() {
+        log.info("Received request to download IA import template");
+        byte[] templateBytes = service.generateImportTemplate();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(
+                MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+        headers.setContentDisposition(
+                ContentDisposition.attachment()
+                        .filename("industry_association_import_template.xlsx")
+                        .build());
+        return ResponseEntity.ok().headers(headers).body(templateBytes);
     }
 }

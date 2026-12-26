@@ -14,6 +14,7 @@ import org.emat.dto.ApiResponse;
 import org.emat.dto.BseIndustryAssociationResponse;
 import org.emat.dto.BseRecommendationResponse;
 import org.emat.dto.CreateBseRecommendationRequest;
+import org.emat.dto.ReassignBseIaRequest;
 import org.emat.dto.UpdateBseRecommendationRequest;
 import org.emat.service.IndustryAssociationBseRecommendationService;
 import org.springframework.http.HttpStatus;
@@ -197,6 +198,25 @@ public class IndustryAssociationBseRecommendationController {
                 ApiResponse.success(
                         "BSE recommendations fetched successfully",
                         bseRecommendationService.getSelectedBseByVendor(vendorId)));
+    }
+
+    @Operation(
+            summary = "Re-assign a BSE recommendation to a different IA",
+            description =
+                    "Changes the Industry Association linked to an existing BSE recommendation."
+                            + " Resets iaMapped and iaSelected to false so the mapping workflow"
+                            + " restarts for the new IA.")
+    @PatchMapping("/{id}/ia")
+    @PreAuthorize(
+            "hasAnyRole(@endpointRolePolicyService.resolveRoles('bseRecommendationReassign'))")
+    public ResponseEntity<ApiResponse<BseRecommendationResponse>> reassignIa(
+            @PathVariable("id") @Positive Long id,
+            @Valid @RequestBody ReassignBseIaRequest request) {
+        log.info("REST request to re-assign BSE recommendation {} to IA {}", id, request.getRegistrationId());
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "BSE recommendation re-assigned successfully",
+                        bseRecommendationService.reassignIa(id, request.getRegistrationId())));
     }
 
     @Operation(

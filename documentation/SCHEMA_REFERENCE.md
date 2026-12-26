@@ -96,6 +96,32 @@ Stores appraisal details linked to a single registration.
 
 ---
 
+## `USER_IA_MAP`
+
+### Purpose
+Join table for the many-to-many mapping between users and Industry Association registrations.
+An admin can assign any number of IAs (from any state) to any user.
+
+### Columns
+- `USER_ID NUMBER(19) NOT NULL` — references `USERS(ID)`
+- `IA_ID NUMBER(19) NOT NULL` — references `INDUSTRY_ASSOCIATION_REGISTRATION(ID)`
+
+### Notes
+- Composite primary key on `(USER_ID, IA_ID)`.
+- Managed entirely by JPA via `User.mappedIas`; no sequence or trigger required.
+- Create the table before first deployment:
+  ```sql
+  CREATE TABLE USER_IA_MAP (
+      USER_ID NUMBER(19) NOT NULL,
+      IA_ID   NUMBER(19) NOT NULL,
+      CONSTRAINT PK_USER_IA_MAP PRIMARY KEY (USER_ID, IA_ID),
+      CONSTRAINT FK_UIM_USER FOREIGN KEY (USER_ID) REFERENCES USERS (ID),
+      CONSTRAINT FK_UIM_IA   FOREIGN KEY (IA_ID)   REFERENCES INDUSTRY_ASSOCIATION_REGISTRATION (ID)
+  );
+  ```
+
+---
+
 ## Quick Relationship Overview
 
 - `INDUSTRY_ASSOCIATION_REGISTRATION.ID` → parent registration record
