@@ -1,11 +1,13 @@
 package org.emat.mapper;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.emat.dto.AdditionalBudgetResponse;
 import org.emat.dto.AnnexureVResponse;
 import org.emat.dto.AnnexureVIResponse;
 import org.emat.dto.CreateAnnexureVRequest;
@@ -538,6 +540,30 @@ public class IndustryAssociationAppraisalMapper {
                 .dopReference(appraisal.getDopReference())
                 .committeeComments(appraisal.getCommitteeComments())
                 .build();
+    }
+
+    public IndustryAssociationAppraisalResponse toResponse(
+            IndustryAssociationAppraisal appraisal,
+            List<AdditionalBudgetResponse> additionalBudgets,
+            BigDecimal additionalCapex,
+            BigDecimal additionalSalary,
+            BigDecimal additionalCb) {
+        IndustryAssociationAppraisalResponse response = toResponse(appraisal);
+        BigDecimal capex = additionalCapex != null ? additionalCapex : BigDecimal.ZERO;
+        BigDecimal salary = additionalSalary != null ? additionalSalary : BigDecimal.ZERO;
+        BigDecimal cb = additionalCb != null ? additionalCb : BigDecimal.ZERO;
+        response.setAdditionalCapexAmount(capex);
+        response.setAdditionalBseSalaryAmount(salary);
+        response.setAdditionalCapacityBuildingAmount(cb);
+        response.setTotalCapex(orZero(appraisal.getGrantProposedCapex()).add(capex));
+        response.setTotalSalary(orZero(appraisal.getGrantProposedSalary()).add(salary));
+        response.setTotalCapacityBuilding(orZero(appraisal.getGrantProposedCapacityBuilding()).add(cb));
+        response.setAdditionalBudgets(additionalBudgets);
+        return response;
+    }
+
+    private static BigDecimal orZero(BigDecimal v) {
+        return v != null ? v : BigDecimal.ZERO;
     }
 
     private List<AnnexureVResponse> toAnnexureVResponses(List<AnnexureV> annexures) {

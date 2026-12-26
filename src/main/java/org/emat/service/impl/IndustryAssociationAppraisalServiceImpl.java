@@ -1,8 +1,10 @@
 package org.emat.service.impl;
 
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.emat.dto.AdditionalBudgetResponse;
 import org.emat.dto.ApprovalRequest;
 import org.emat.dto.CreateIndustryAssociationAppraisalRequest;
 import org.emat.dto.IndustryAssociationAppraisalResponse;
@@ -11,7 +13,9 @@ import org.emat.dto.UpdateIndustryAssociationAppraisalRequest;
 import org.emat.entity.IndustryAssociationAppraisal;
 import org.emat.entity.IndustryAssociationRegistration;
 import org.emat.entity.User;
+import org.emat.mapper.AdditionalBudgetMapper;
 import org.emat.mapper.IndustryAssociationAppraisalMapper;
+import org.emat.repository.AdditionalBudgetRepository;
 import org.emat.repository.IndustryAssociationAppraisalRepository;
 import org.emat.service.IndustryAssociationAppraisalService;
 import org.emat.service.StageService;
@@ -32,6 +36,8 @@ public class IndustryAssociationAppraisalServiceImpl
     private final IndustryAssociationAppraisalValidator appraisalValidator;
     private final StageService stageService;
     private final CommonUtil commonUtil;
+    private final AdditionalBudgetRepository additionalBudgetRepository;
+    private final AdditionalBudgetMapper additionalBudgetMapper;
 
     @Override
     public IndustryAssociationAppraisalResponse createAppraisal(
@@ -64,7 +70,7 @@ public class IndustryAssociationAppraisalServiceImpl
     public IndustryAssociationAppraisalResponse getAppraisalById(Long id) {
         log.debug("Fetching Industry Association Appraisal with ID: {}", id);
         IndustryAssociationAppraisal appraisal = appraisalValidator.getAppraisalOrThrow(id);
-        return appraisalMapper.toResponse(appraisal);
+        return toEnrichedResponse(appraisal);
     }
 
     @Override
@@ -74,7 +80,7 @@ public class IndustryAssociationAppraisalServiceImpl
                 "Fetching Industry Association Appraisal for registration ID: {}", registrationId);
         IndustryAssociationAppraisal appraisal =
                 appraisalValidator.getAppraisalByRegistrationOrThrow(registrationId);
-        return appraisalMapper.toResponse(appraisal);
+        return toEnrichedResponse(appraisal);
     }
 
     @Override
@@ -86,11 +92,46 @@ public class IndustryAssociationAppraisalServiceImpl
                 registrationId);
         IndustryAssociationAppraisal appraisal =
                 appraisalValidator.getAppraisalByRegistrationOrThrow(registrationId);
+
+        BigDecimal salary = orZero(appraisal.getGrantProposedSalary());
+        BigDecimal capex = orZero(appraisal.getGrantProposedCapex());
+        BigDecimal capacityBuilding = orZero(appraisal.getGrantProposedCapacityBuilding());
+        BigDecimal sanctionAmount = salary.add(capex).add(capacityBuilding);
+
+        BigDecimal additionalCapex =
+                orZero(additionalBudgetRepository.sumCapexAdditionalAmountByRegistrationId(registrationId));
+        BigDecimal additionalSalary =
+                orZero(additionalBudgetRepository.sumBseSalaryAdditionalAmountByRegistrationId(registrationId));
+        BigDecimal additionalCb =
+                orZero(additionalBudgetRepository.sumCapacityBuildingAdditionalAmountByRegistrationId(registrationId));
+        BigDecimal totalAdditional = additionalCapex.add(additionalSalary).add(additionalCb);
+
+        List<AdditionalBudgetResponse> additionalBudgets =
+                additionalBudgetRepository
+                        .findAllByRegistrationIdAndIsActiveTrueOrderByIdDesc(registrationId)
+                        .stream()
+                        .map(additionalBudgetMapper::toResponse)
+                        .toList();
+
         return IndustryAssociationGrantProposalResponse.builder()
                 .grantProposedSalary(appraisal.getGrantProposedSalary())
                 .grantProposedCapex(appraisal.getGrantProposedCapex())
                 .grantProposedCapacityBuilding(appraisal.getGrantProposedCapacityBuilding())
+                .sanctionAmount(sanctionAmount)
+                .additionalCapexAmount(additionalCapex)
+                .additionalBseSalaryAmount(additionalSalary)
+                .additionalCapacityBuildingAmount(additionalCb)
+                .totalAdditionalAmount(totalAdditional)
+                .totalBudget(sanctionAmount.add(totalAdditional))
+                .totalCapex(capex.add(additionalCapex))
+                .totalSalary(salary.add(additionalSalary))
+                .totalCapacityBuilding(capacityBuilding.add(additionalCb))
+                .additionalBudgets(additionalBudgets)
                 .build();
+    }
+
+    private static BigDecimal orZero(BigDecimal value) {
+        return value != null ? value : BigDecimal.ZERO;
     }
 
     @Override
@@ -98,7 +139,7 @@ public class IndustryAssociationAppraisalServiceImpl
     public List<IndustryAssociationAppraisalResponse> getAllAppraisals() {
         log.debug("Fetching all active Industry Association Appraisals");
         List<IndustryAssociationAppraisal> appraisals = appraisalRepository.findAllByIsActiveTrue();
-        return appraisals.stream().map(appraisalMapper::toResponse).toList();
+        return appraisals.stream().map(this::toEnrichedResponse).toList();
     }
 
     @Override
@@ -171,6 +212,25 @@ public class IndustryAssociationAppraisalServiceImpl
                         .findAllByIsActiveTrueAndRegistrationStateAndRegistrationDistrictAndIsSidbeApproved(
                                 state, district, isSidbeApproved);
 
-        return appraisals.stream().map(appraisalMapper::toResponse).toList();
+        return appraisals.stream().map(this::toEnrichedResponse).toList();
+    }
+
+    private IndustryAssociationAppraisalResponse toEnrichedResponse(
+            IndustryAssociationAppraisal appraisal) {
+        Long regId = appraisal.getRegistration().getId();
+        List<AdditionalBudgetResponse> additionalBudgets =
+                additionalBudgetRepository
+                        .findAllByRegistrationIdAndIsActiveTrueOrderByIdDesc(regId)
+                        .stream()
+                        .map(additionalBudgetMapper::toResponse)
+                        .toList();
+        BigDecimal additionalCapex =
+                orZero(additionalBudgetRepository.sumCapexAdditionalAmountByRegistrationId(regId));
+        BigDecimal additionalSalary =
+                orZero(additionalBudgetRepository.sumBseSalaryAdditionalAmountByRegistrationId(regId));
+        BigDecimal additionalCb =
+                orZero(additionalBudgetRepository.sumCapacityBuildingAdditionalAmountByRegistrationId(regId));
+        return appraisalMapper.toResponse(
+                appraisal, additionalBudgets, additionalCapex, additionalSalary, additionalCb);
     }
 }

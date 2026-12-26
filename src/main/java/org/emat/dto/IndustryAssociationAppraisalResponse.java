@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.emat.dto.AdditionalBudgetResponse;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -164,6 +165,15 @@ public class IndustryAssociationAppraisalResponse {
     private BigDecimal grantProposedSalary;
     private BigDecimal grantProposedCapacityBuilding;
     private String grantDetails;
+
+    // Additional Budget summary (aggregated across all additional budget records for this IA)
+    private BigDecimal additionalCapexAmount;
+    private BigDecimal additionalBseSalaryAmount;
+    private BigDecimal additionalCapacityBuildingAmount;
+    private BigDecimal totalCapex;
+    private BigDecimal totalSalary;
+    private BigDecimal totalCapacityBuilding;
+    private List<AdditionalBudgetResponse> additionalBudgets;
 
     // Envisaged Outputs, Outcomes, and Impacts
     private String envisagedOutput;
