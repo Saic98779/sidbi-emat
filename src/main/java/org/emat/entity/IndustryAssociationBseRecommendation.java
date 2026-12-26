@@ -50,7 +50,6 @@ public class IndustryAssociationBseRecommendation extends BaseEntity {
 
     @Column(name = "EMAIL_ID", length = 250)
     private String emailId;
-
     @Column(name = "HIGHEST_QUALIFICATION", length = 250)
     private String highestQualification;
 

@@ -41,6 +41,11 @@ public interface IndustryAssociationBseRecommendationRepository
     /** Find BSE recommendations by email */
     Optional<IndustryAssociationBseRecommendation> findByEmailIdAndIsActiveTrue(String emailId);
 
+    boolean existsByEmailIdIgnoreCaseAndIsActiveTrue(String emailId);
+
+    /** Same check, ignoring the record that is being updated */
+    boolean existsByEmailIdIgnoreCaseAndIdNotAndIsActiveTrue(String emailId, Long id);
+
     /** Find BSE recommendations by mobile number */
     Optional<IndustryAssociationBseRecommendation> findByMobileNumberAndIsActiveTrue(
             String mobileNumber);

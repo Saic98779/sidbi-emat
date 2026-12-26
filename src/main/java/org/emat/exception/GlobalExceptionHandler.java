@@ -52,6 +52,7 @@ public class GlobalExceptionHandler {
     private static final String ORA_LENGTH_EXCEEDED_CODE = "ORA-12899";
     private static final String PAN_COLUMN = "PAN_NO";
     private static final String PAN_CONSTRAINT = "SYS_C008558";
+    private static final String BSE_EMAIL_INDEX = "UX_IA_BSE_REC_ACTIVE_EMAIL";
     private static final String METHOD_NOT_SUPPORTED_DETAIL_SUFFIX = "' is not supported";
     private static final String NO_STATIC_RESOURCE_PREFIX = "No static resource";
     private static final int MAX_RESPONSE_TEXT_LENGTH = 500;
@@ -389,6 +390,10 @@ public class GlobalExceptionHandler {
             if (normalized.contains(PAN_COLUMN) || normalized.contains(PAN_CONSTRAINT)) {
                 return buildProblemDetail(
                         HttpStatus.CONFLICT, "Conflict", "PAN number already exists", request);
+            }
+            if (normalized.contains(BSE_EMAIL_INDEX)) {
+                return buildProblemDetail(
+                        HttpStatus.CONFLICT, "Conflict", "Email ID already exists", request);
             }
             return buildProblemDetail(
                     HttpStatus.CONFLICT,
