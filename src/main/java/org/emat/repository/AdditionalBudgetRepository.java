@@ -15,18 +15,24 @@ public interface AdditionalBudgetRepository extends JpaRepository<AdditionalBudg
 
     @Query(
             "SELECT COALESCE(SUM(a.capexAdditionalAmount), 0) FROM AdditionalBudget a"
-                    + " WHERE a.registration.id = :registrationId AND a.isActive = true")
+                    + " WHERE a.registration.id = :registrationId AND a.isActive = true"
+                    + " AND a.currentStage IS NOT NULL"
+                    + " AND UPPER(a.currentStage.stage) = 'HO_CHECKER_APPROVED'")
     BigDecimal sumCapexAdditionalAmountByRegistrationId(@Param("registrationId") Long registrationId);
 
     @Query(
             "SELECT COALESCE(SUM(a.bseSalaryAdditionalAmount), 0) FROM AdditionalBudget a"
-                    + " WHERE a.registration.id = :registrationId AND a.isActive = true")
+                    + " WHERE a.registration.id = :registrationId AND a.isActive = true"
+                    + " AND a.currentStage IS NOT NULL"
+                    + " AND UPPER(a.currentStage.stage) = 'HO_CHECKER_APPROVED'")
     BigDecimal sumBseSalaryAdditionalAmountByRegistrationId(
             @Param("registrationId") Long registrationId);
 
     @Query(
             "SELECT COALESCE(SUM(a.capacityBuildingAdditionalAmount), 0) FROM AdditionalBudget a"
-                    + " WHERE a.registration.id = :registrationId AND a.isActive = true")
+                    + " WHERE a.registration.id = :registrationId AND a.isActive = true"
+                    + " AND a.currentStage IS NOT NULL"
+                    + " AND UPPER(a.currentStage.stage) = 'HO_CHECKER_APPROVED'")
     BigDecimal sumCapacityBuildingAdditionalAmountByRegistrationId(
             @Param("registrationId") Long registrationId);
 }
