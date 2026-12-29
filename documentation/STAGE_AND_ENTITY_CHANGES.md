@@ -18,6 +18,7 @@
 - Added API `PATCH /bse-salary/{id}/stage`.
 - Added `tdsApplicable`, `tdsNotApplicableReason`, `gstinNotApplicableReason` to request/update/response (requires `db/bse-salary-tds-gstin-reasons.sql`).
 - Create and update now return `400` if a BSE would be paid more than once for the same calendar month, in the same note or across active notes. A valid salary month and year are required for every BSE in the note.
+- Added API `GET /bse-attendance/working-days?month=June&year=2026` (`MANPOWER_AGENCY` only). Returns `bseId` (encrypted), `bseName`, `salaryMonth`, `salaryYear`, `workingDays` for every active BSE of the logged-in agency. Working days are the distinct dates in `BSE_ATTENDANCE` that have a record with both in-time and out-time; a BSE without any such day is returned with `0`.
 
 ## DIA Enhancement
 - Added `currentStageId`, `currentStage`, `stageRemark` to response.
