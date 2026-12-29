@@ -4,9 +4,11 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.emat.dto.ApiResponse;
 import org.emat.dto.BseAttendanceDTO;
+import org.emat.dto.BseWorkingDaysResponse;
 import org.emat.service.BseAttendanceService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -53,6 +55,17 @@ public class BseAttendanceController {
                 ApiResponse.success(
                         "Attendances fetched successfully",
                         attendanceService.getByRecommendation(recommendationId)));
+    }
+
+    /** Working days of all BSEs of the logged-in manpower agency, e.g. ?month=June&year=2026. */
+    @GetMapping("/working-days")
+    @PreAuthorize("hasRole('MANPOWER_AGENCY')")
+    public ResponseEntity<ApiResponse<List<BseWorkingDaysResponse>>> getWorkingDays(
+            @RequestParam String month, @RequestParam(required = false) Integer year) {
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "BSE working days fetched successfully",
+                        attendanceService.getWorkingDaysForCurrentAgency(month, year)));
     }
 
     @DeleteMapping("/{id}")

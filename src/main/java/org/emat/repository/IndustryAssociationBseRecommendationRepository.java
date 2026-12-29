@@ -87,6 +87,10 @@ public interface IndustryAssociationBseRecommendationRepository
     List<IndustryAssociationBseRecommendation> findByVendorId(
             Long userId);
 
+    /** Active BSEs of the manpower agency that logs in as the given user. */
+    List<IndustryAssociationBseRecommendation> findByVendor_User_IdAndIsActiveTrueOrderByBseNameAsc(
+            Long userId);
+
     /** Find active industry associations mapped to a BSE by username or email. */
     @Query(
             """
